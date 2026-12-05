@@ -638,6 +638,22 @@ a{color:inherit}
 <div id="modal" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 
+<style>
+/* المناطق الآمنة في iPhone (النتوء وشريط الحالة) — يجب أن تبقى آخر قواعد الصفحة */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+.hdr{padding-top:calc(var(--sat) + 16px)!important;padding-left:calc(var(--sal) + max(5vw,16px))!important;padding-right:calc(var(--sar) + max(5vw,16px))!important}
+.hdr.solid{padding-top:calc(var(--sat) + 10px)!important}
+.side{padding-top:calc(var(--sat) + 22px)!important}
+#v-app{padding-left:var(--sal);padding-right:var(--sar)}
+#v-room{padding-left:var(--sal);padding-right:var(--sar)}
+.rtop{padding-top:calc(var(--sat) + 12px)!important}
+.rbar{padding-bottom:calc(var(--sab) + 14px)!important}
+#modal{padding-top:calc(var(--sat) + 16px);padding-bottom:calc(var(--sab) + 16px)}
+#toasts{bottom:calc(var(--sab) + 20px)}
+.main{padding-bottom:calc(var(--sab) + clamp(20px,3vw,40px))}
+@media(max-width:860px){.side{padding-top:calc(var(--sat) + 10px)!important;top:0;z-index:30}}
+@media(max-height:520px) and (orientation:landscape){.rtop{padding-top:calc(var(--sat) + 6px)!important}.rbar{padding-bottom:calc(var(--sab) + 6px)!important}}
+</style>
 <script>
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
 </script>
@@ -1164,7 +1180,7 @@ function cloudSubmit(f){if(!CLOUD)return false;
   return false}
 
 /* ---------- التحديث التلقائي ---------- */
-const APP_VER='2026.12.05-10';
+const APP_VER='2026.12.05-11';
 async function checkUpdate(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;try{const v=(await fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')).trim();
   if(v&&v!==APP_VER){if(RTC.lesson){if(!window.__updNote){window.__updNote=1;toast('يتوفر تحديث للتطبيق، وسيُطبّق بعد انتهاء الدرس.')}return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
