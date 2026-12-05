@@ -560,6 +560,7 @@ a{color:inherit}
 .pip .tag{bottom:8px;inset-inline-start:8px;font-size:12px}
 .mnote{position:absolute;top:16px;inset-inline:16px;margin:auto;max-width:620px;background:rgba(19,36,74,.95);border:1px solid rgba(228,203,147,.3);border-radius:14px;padding:14px 18px;font-size:14px;line-height:1.7}
 .mnote b{color:var(--gold2)}
+.rmute{position:absolute;top:14px;inset-inline-end:14px;background:rgba(176,70,60,.9);padding:4px 12px;border-radius:10px;font-size:13px;z-index:3}
 .rchat{display:flex;flex-direction:column;margin:16px;margin-inline-start:0;background:rgba(255,255,255,.04);border-radius:20px;min-height:0}
 .rchat h3{padding:16px 18px;font-size:15px;border-bottom:1px solid rgba(255,255,255,.06)}
 .msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -633,7 +634,7 @@ const sameDay=(a,b)=>dayStart(a)===dayStart(b);
 const monthStart=k=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()-k,1).getTime()};
 const rel=t=>{const d=t-Date.now(),a=Math.abs(d);if(a<MIN)return 'الآن';const m=Math.round(a/MIN);const s=m<60?m+' دقيقة':m<1440?Math.round(m/60)+' ساعة':Math.round(m/1440)+' يوم';return d>0?'بعد '+s:'قبل '+s};
 const cd=t=>{const s=Math.max(0,Math.floor((t-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
-const ICONS={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',card:'M3 6h18v12H3zM3 10h18M7 15h4',bell:'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',flow:'M3 5h5v14H3zM10 5h5v9h-5zM17 5h4v5h-4z',money:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',clock:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',cam:'M3 7h12v10H3zM15 10l6-3v10l-6-3',screen:'M3 4h18v12H3zM8 20h8M12 16v4',chat:'M4 5h16v11H8l-4 4z',end:'M4 15c4.5-4 11.5-4 16 0l-2.5 3-3-1.2V14a8 8 0 0 0-5 0v2.8L6.5 18z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',check:'M5 12l5 5 9-10',teach:'M3 8l9-4 9 4-9 4zM7 10v5c3 2 7 2 10 0v-5',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'};
+const ICONS={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',card:'M3 6h18v12H3zM3 10h18M7 15h4',bell:'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',flow:'M3 5h5v14H3zM10 5h5v9h-5zM17 5h4v5h-4z',money:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',clock:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',cam:'M3 7h12v10H3zM15 10l6-3v10l-6-3',screen:'M3 4h18v12H3zM8 20h8M12 16v4',chat:'M4 5h16v11H8l-4 4z',end:'M4 15c4.5-4 11.5-4 16 0l-2.5 3-3-1.2V14a8 8 0 0 0-5 0v2.8L6.5 18z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',check:'M5 12l5 5 9-10',teach:'M3 8l9-4 9 4-9 4zM7 10v5c3 2 7 2 10 0v-5',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[n]||''}"/></svg>`;
 const LOGO=`<span class="lg"><span class="lg-d" aria-hidden="true">تَشْكِيل</span><span class="lg-b">تشكيل</span></span>`;
 const PALETTE=['#2a4380','#8a6420','#3f7d68','#7a4a8c','#a14c3f','#356c8c','#5d6b2f','#8c4466'];
@@ -911,13 +912,13 @@ function startRoom(l){RTC.lesson=l;RTC.replied=false;RTC.remoteId=null;const oth
   $('#v-room').innerHTML=`<div class="room"><div class="rtop">${LOGO}<div class="rinfo"><b>درس مع ${esc(oname)}</b><small>${fD.format(l.start)} · ${fT.format(l.start)} · الغرفة ${l.room}</small></div><span class="rtime" id="rTime"></span><span class="rstat" id="rStat">بانتظار ${esc(oname)}…</span></div>
   <div class="rbody" id="rBody"><div class="stage" id="stage"><video id="vRemote" autoplay playsinline></video><div class="vph" id="remotePh">${av(oname,other?colorOf(other):'')}<p>بانتظار انضمام ${esc(oname)}</p><small>سيبدأ الاتصال تلقائياً فور دخوله الغرفة</small></div><span class="tag" id="rTag">${esc(oname)}</span>
   <div class="pip" id="pip"><video id="vLocal" autoplay playsinline muted></video><div class="vph" id="localPh">${av(me.name,colorOf(me))}</div><span class="tag">أنت</span></div>
-  <div class="mnote" id="mediaNote" hidden><b>الكاميرا والمايكروفون غير متاحين هنا.</b> عارض المعاينة يمنع الوصول إليهما. لتجربة الاتصال الحقيقي: افتح ملف المنصة في Chrome، وسجّل الدخول كطالب في تبويب وكمعلمة في تبويب آخر، ثم ادخلا الغرفة نفسها. المحادثة النصية تعمل الآن.</div></div>
+  <div class="mnote" id="mediaNote" hidden><span id="mediaMsg"></span><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold sm" data-act="media-retry">إعادة المحاولة</button><button class="btn ghost sm" style="color:var(--ivory)" data-act="devices">اختيار الأجهزة</button></div></div><span class="rmute" id="rMute" hidden>المايك مغلق عند الطرف الآخر</span></div>
   <aside class="rchat"><h3>المحادثة</h3><div class="msgs" id="msgs">${(l.chat||[]).map(m=>msgHtml(m.n,m.t,m.n===me.name)).join('')}</div><form id="fChat"><input id="chatIn" placeholder="اكتب رسالة…" autocomplete="off" aria-label="رسالة"><button class="btn gold sm" style="min-height:44px">إرسال</button></form></aside></div>
-  <div class="rbar"><button class="cb" data-act="mic" id="bMic">${ic('mic')}<span>المايك</span></button><button class="cb" data-act="cam" id="bCam">${ic('cam')}<span>الكاميرا</span></button><button class="cb" data-act="share" id="bShare">${ic('screen')}<span>مشاركة الشاشة</span></button><button class="cb act" data-act="chatpanel" id="bChat">${ic('chat')}<span>المحادثة</span></button><button class="cb end" data-act="leave">${ic('end')}<span>مغادرة</span></button></div></div>`;
+  <div class="rbar"><button class="cb" data-act="mic" id="bMic">${ic('mic')}<span>المايك</span></button><button class="cb" data-act="cam" id="bCam">${ic('cam')}<span>الكاميرا</span></button><button class="cb" data-act="share" id="bShare">${ic('screen')}<span>مشاركة الشاشة</span></button><button class="cb" data-act="devices" id="bDev">${ic('gear')}<span>الأجهزة</span></button><button class="cb act" data-act="chatpanel" id="bChat">${ic('chat')}<span>المحادثة</span></button><button class="cb end" data-act="leave">${ic('end')}<span>مغادرة</span></button></div></div>`;
   if(innerWidth<=860)$('#rBody').classList.add('nochat'),$('#bChat').classList.remove('act');
   openChannel(l.room);
   if(CLOUD)sb.from('lesson_messages').select('body,sender_id').eq('lesson_id',l.id).order('created_at').then(({data})=>{const b=$('#msgs');if(b&&data){b.innerHTML=data.map(m=>msgHtml((U(m.sender_id)||{}).name||'',m.body,m.sender_id===me.id)).join('');b.scrollTop=b.scrollHeight}});
-  (async()=>{try{RTC.local=await navigator.mediaDevices.getUserMedia({video:true,audio:true});if(RTC.lesson!==l){RTC.local.getTracks().forEach(t=>t.stop());return}$('#vLocal').srcObject=RTC.local;$('#localPh').hidden=true}catch(e){$('#mediaNote').hidden=false;$('#bMic').classList.add('off');$('#bCam').classList.add('off')}send({type:'hello'})})()}
+  (async()=>{await startMedia(l);send({type:'hello'})})()}
 const msgHtml=(n,t,mine)=>`<div class="msg ${mine?'mine':''}"><small>${esc(n)}</small>${esc(t)}</div>`;
 function openChannel(room){if(CLOUD){RTC.ready=false;RTC.q=[];RTC.rt=sb.channel('room-'+room,{config:{broadcast:{self:false}}});RTC.rt.on('broadcast',{event:'sig'},({payload})=>onSig(payload)).subscribe(st=>{if(st==='SUBSCRIBED'){RTC.ready=true;RTC.q.splice(0).forEach(m=>RTC.rt.send({type:'broadcast',event:'sig',payload:m}))}});return}
   try{RTC.bc=new BroadcastChannel('tashkeel-room-'+room);RTC.bc.onmessage=e=>onSig(e.data)}catch(e){RTC.bc=null}RTC.lsKey='tashkeel-sig-'+room;window.addEventListener('storage',onSigStorage)}
@@ -929,7 +930,7 @@ function newPC(){closePC();const pc=new RTCPeerConnection({iceServers:CFG.iceSer
   else{pc.addTransceiver('audio',{direction:'recvonly'});pc.addTransceiver('video',{direction:'recvonly'})}
   pc.onicecandidate=e=>{if(e.candidate)send({type:'ice',to:RTC.remoteId,c:e.candidate.toJSON()})};
   pc.ontrack=e=>{const v=$('#vRemote');const st=e.streams[0]||new MediaStream([e.track]);if(v&&v.srcObject!==st)v.srcObject=st;const ph=$('#remotePh');ph&&(ph.hidden=true);setStat('متصل',true)};
-  pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected')setStat('متصل',true);if(s==='failed'||s==='disconnected'){setStat('انقطع الاتصال، جارٍ إعادة المحاولة…');RTC.replied=false;send({type:'hello'})}};
+  pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){setStat('متصل',true);sendState()}if(s==='failed'||s==='disconnected'){setStat('انقطع الاتصال، جارٍ إعادة المحاولة…');RTC.replied=false;send({type:'hello'})}};
   return pc}
 function closePC(){if(RTC.pc){try{RTC.pc.close()}catch(e){}RTC.pc=null}}
 async function makeOffer(to){RTC.remoteId=to;const pc=newPC();const o=await pc.createOffer();await pc.setLocalDescription(o);send({type:'offer',to,sdp:{type:o.type,sdp:o.sdp}})}
@@ -941,6 +942,7 @@ async function onSig(m){if(!m||!RTC.lesson||m.from===RTC.peer||RTC.seen.has(m.no
     case 'answer':if(RTC.pc&&RTC.pc.signalingState==='have-local-offer'){await RTC.pc.setRemoteDescription(m.sdp);flushIce()}break;
     case 'ice':if(RTC.pc&&RTC.pc.remoteDescription){try{await RTC.pc.addIceCandidate(m.c)}catch(e){}}else RTC.pend.push(m.c);break;
     case 'chat':addChat(m.name,m.text,false);break;
+    case 'state':{const rm=$('#rMute');if(rm)rm.hidden=m.a!==false;const ph=$('#remotePh');if(ph&&RTC.pc&&RTC.pc.connectionState==='connected')ph.hidden=m.v!==false}break;
     case 'sharing':$('#stage').classList.toggle('sharing',!!m.on);{const b=$('#shareBadge');if(m.on&&!b)$('#stage').insertAdjacentHTML('beforeend',`<span class="sharebadge" id="shareBadge">${esc(m.name)} يشارك الشاشة</span>`);if(!m.on&&b)b.remove()}break;
     case 'bye':closePC();RTC.replied=false;RTC.remoteId=null;{const v=$('#vRemote');v&&(v.srcObject=null);const ph=$('#remotePh');ph&&(ph.hidden=false)}setStat(m.name+' غادر الغرفة');break}}catch(e){console.warn(e)}}
 function addChat(n,t,mine){const l=RTC.lesson;if(!l)return;if(CLOUD&&mine)sb.from('lesson_messages').insert({lesson_id:l.id,sender_id:me.id,body:t}).then(({error})=>{if(error)toast(errMsg(error))});l.chat=l.chat||[];l.chat.push({n,t,time:Date.now()});save();const box=$('#msgs');if(box){box.insertAdjacentHTML('beforeend',msgHtml(n,t,mine));box.scrollTop=box.scrollHeight}if(!mine&&$('#rBody').classList.contains('nochat'))toast(n+': '+t,'chat')}
@@ -951,7 +953,42 @@ async function toggleShare(){if(RTC.screen){stopShare();return}
   try{RTC.screen=await navigator.mediaDevices.getDisplayMedia({video:true});const tr=RTC.screen.getVideoTracks()[0];replaceVideo(tr);$('#vLocal').srcObject=RTC.screen;$('#localPh').hidden=true;$('#pip').classList.add('scr');tr.onended=stopShare;$('#bShare').classList.add('act');send({type:'sharing',on:true})}
   catch(e){RTC.screen=null;toast('تعذّرت مشاركة الشاشة في هذه البيئة. جرّبها من ملف المنصة في Chrome.','screen')}}
 function stopShare(){if(!RTC.screen)return;RTC.screen.getTracks().forEach(t=>t.stop());RTC.screen=null;const cam=RTC.local&&RTC.local.getVideoTracks()[0];replaceVideo(cam||null);const v=$('#vLocal');if(v){v.srcObject=RTC.local||null;$('#localPh').hidden=!!RTC.local;$('#pip').classList.remove('scr')}$('#bShare')&&$('#bShare').classList.remove('act');send({type:'sharing',on:false})}
-function toggleTrack(kind,btn){if(!RTC.local){toast('لا يوجد وصول إلى '+(kind==='audio'?'المايكروفون':'الكاميرا')+' في هذه البيئة.');return}const tr=kind==='audio'?RTC.local.getAudioTracks()[0]:RTC.local.getVideoTracks()[0];if(!tr)return;tr.enabled=!tr.enabled;btn.classList.toggle('off',!tr.enabled);if(kind==='video'&&!RTC.screen)$('#localPh').hidden=tr.enabled}
+
+/* ---------- الكاميرا والمايكروفون ---------- */
+const MEDIA_ERR={NotAllowedError:'<b>رُفض إذن الكاميرا والمايكروفون.</b> اضغط رمز القفل بجانب عنوان الموقع، واختر «السماح» للكاميرا والمايكروفون، ثم اضغط «إعادة المحاولة».',NotFoundError:'<b>لم يُعثر على كاميرا أو مايكروفون</b> متصل بهذا الجهاز. وصّل جهازاً ثم اضغط «إعادة المحاولة».',NotReadableError:'<b>الكاميرا أو المايكروفون مستخدَمان في برنامج آخر</b> (Zoom أو Teams أو متصفح آخر مفتوح على الدرس). أغلقه ثم اضغط «إعادة المحاولة»، أو اختر جهازاً آخر.',OverconstrainedError:'<b>الجهاز المختار غير متاح.</b> اختر جهازاً آخر من «اختيار الأجهزة».',SecurityError:'<b>المتصفح يمنع الوصول للكاميرا في هذه الصفحة.</b> افتح الموقع مباشرة في Chrome أو Safari.',NotSupportedError:'<b>المتصفح لا يسمح بالكاميرا هنا.</b> افتح الموقع بعنوان https مباشرة في Chrome أو Safari، وليس داخل تطبيق آخر.',AbortError:'<b>تعذّر تشغيل الكاميرا.</b> أعد المحاولة، وإن تكرر فأعد تشغيل المتصفح.'};
+const MEDIA_PREF={audio:null,video:null};
+const vC=id=>({deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}});
+const aC=id=>({deviceId:id?{exact:id}:undefined,echoCancellation:true,noiseSuppression:true,autoGainControl:true});
+async function getMedia(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){const e=new Error('nomedia');e.name='SecurityError';throw e}
+  const tries=[{video:vC(MEDIA_PREF.video),audio:aC(MEDIA_PREF.audio)},{audio:aC(MEDIA_PREF.audio)},{video:vC(MEDIA_PREF.video)}];let first=null;
+  for(const c of tries){try{const st=await navigator.mediaDevices.getUserMedia(c);return {st,partial:first}}catch(e){first=first||e;if(e.name==='NotAllowedError'||e.name==='SecurityError')break}}
+  throw first}
+function showMediaNote(err,partial){const n=$('#mediaNote');if(!n)return;if(!err&&!partial){n.hidden=true;return}
+  const e=err||partial,framed=window.self!==window.top&&!CLOUD;
+  $('#mediaMsg').innerHTML=framed?'<b>الكاميرا والمايكروفون غير متاحين في هذه المعاينة.</b> افتح المنصة في Chrome مباشرة لتجربة الاتصال. المحادثة النصية تعمل الآن.':(partial&&!err?'<b>يعمل جزء من أجهزتك فقط.</b> ':'')+(MEDIA_ERR[e.name]||'<b>تعذّر تشغيل الكاميرا أو المايكروفون</b> ('+esc(e.name||e.message)+').');n.hidden=false}
+function syncMediaButtons(){const a=RTC.local&&RTC.local.getAudioTracks()[0],v=RTC.local&&RTC.local.getVideoTracks()[0];
+  const bm=$('#bMic'),bc=$('#bCam');if(bm)bm.classList.toggle('off',!a||!a.enabled);if(bc)bc.classList.toggle('off',!v||!v.enabled);
+  const lp=$('#localPh');if(lp&&!RTC.screen)lp.hidden=!!(v&&v.enabled);const vl=$('#vLocal');if(vl&&!RTC.screen)vl.srcObject=RTC.local||null}
+async function startMedia(l){try{const {st,partial}=await getMedia();if(RTC.lesson!==l){st.getTracks().forEach(t=>t.stop());return}await attachLocal(st);showMediaNote(null,partial)}
+  catch(e){showMediaNote(e);syncMediaButtons()}}
+async function attachLocal(st){const old=RTC.local;RTC.local=st;
+  if(RTC.pc){let need=false;for(const tr of st.getTracks()){const snd=RTC.pc.getSenders().find(x=>x.track&&x.track.kind===tr.kind);
+      if(snd){if(!(tr.kind==='video'&&RTC.screen))await snd.replaceTrack(tr)}
+      else{const tv=RTC.pc.getTransceivers().find(t=>t.receiver.track&&t.receiver.track.kind===tr.kind&&!t.sender.track);if(tv){tv.direction='sendrecv';await tv.sender.replaceTrack(tr);tv.sender.setStreams&&tv.sender.setStreams(st)}else RTC.pc.addTrack(tr,st);need=true}}
+    if(need)renegotiate()}
+  if(old&&old!==st)old.getTracks().forEach(t=>t.stop());
+  syncMediaButtons();sendState()}
+function sendState(){const a=RTC.local&&RTC.local.getAudioTracks()[0],v=RTC.local&&RTC.local.getVideoTracks()[0];send({type:'state',a:!!(a&&a.enabled),v:!!((v&&v.enabled)||RTC.screen)})}
+function toggleTrack(kind,btn){if(!RTC.local||!(kind==='audio'?RTC.local.getAudioTracks()[0]:RTC.local.getVideoTracks()[0])){showMediaNote({name:'NotFoundError'});return}
+  const tr=kind==='audio'?RTC.local.getAudioTracks()[0]:RTC.local.getVideoTracks()[0];tr.enabled=!tr.enabled;syncMediaButtons();sendState()}
+async function devicesModal(){let list=[];try{list=await navigator.mediaDevices.enumerateDevices()}catch(e){}
+  const cams=list.filter(d=>d.kind==='videoinput'),mics=list.filter(d=>d.kind==='audioinput');
+  const cur=k=>{const t=RTC.local&&(k==='video'?RTC.local.getVideoTracks()[0]:RTC.local.getAudioTracks()[0]);return t&&t.getSettings?t.getSettings().deviceId:''};
+  const opt=(arr,k,lbl)=>arr.length?arr.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur(k)?'selected':''}>${esc(d.label||lbl+' '+(i+1))}</option>`).join(''):'<option value="">لا يوجد</option>';
+  modal(`<h2>الكاميرا والمايكروفون</h2><p class="muted">اختر الجهاز الذي تريد استخدامه في الدرس.</p><form id="fDev" style="margin-top:16px"><div class="fld"><label for="dCam">الكاميرا</label><select class="inp" id="dCam">${opt(cams,'video','كاميرا')}</select></div><div class="fld"><label for="dMic">المايكروفون</label><select class="inp" id="dMic">${opt(mics,'audio','مايكروفون')}</select></div><p class="err" id="dErr"></p><button class="btn gold wide">تطبيق</button></form>`)}
+async function applyDevices(){MEDIA_PREF.video=$('#dCam').value||null;MEDIA_PREF.audio=$('#dMic').value||null;
+  try{const {st,partial}=await getMedia();await attachLocal(st);showMediaNote(null,partial);closeModal();toast('تم تغيير الأجهزة.','check')}catch(e){$('#dErr').innerHTML=MEDIA_ERR[e.name]||esc(e.message)}}
+function toggleTrack_old(kind,btn){if(!RTC.local){toast('لا يوجد وصول إلى '+(kind==='audio'?'المايكروفون':'الكاميرا')+' في هذه البيئة.');return}const tr=kind==='audio'?RTC.local.getAudioTracks()[0]:RTC.local.getVideoTracks()[0];if(!tr)return;tr.enabled=!tr.enabled;btn.classList.toggle('off',!tr.enabled);if(kind==='video'&&!RTC.screen)$('#localPh').hidden=tr.enabled}
 function leaveRoom(fromRoute){if(!RTC.lesson)return;try{send({type:'bye'})}catch(e){}if(CLOUD&&RTC.rt){const ch=RTC.rt;setTimeout(()=>sb.removeChannel(ch),300);RTC.rt=null}stopShare();closePC();if(RTC.local){RTC.local.getTracks().forEach(t=>t.stop());RTC.local=null}try{RTC.bc&&RTC.bc.close()}catch(e){}RTC.bc=null;window.removeEventListener('storage',onSigStorage);RTC.lesson=null;SS.set('tashkeel-room',null);$('#v-room').innerHTML='';if(!fromRoute)location.hash=me?me.role:''}
 window.addEventListener('beforeunload',()=>{if(RTC.lesson)try{send({type:'bye'})}catch(e){}});
 
@@ -1090,6 +1127,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 't-toggle':{const t=T(el.dataset.id);t.active=!t.active;save();renderApp();break}
   case 'reset-data':modal(`<h2>إعادة تعيين البيانات؟</h2><p class="muted">ستُحذف كل الحجوزات والتعديلات التي أجريتها في هذا المتصفح، وتعود البيانات التجريبية الأصلية.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn navy" data-act="do-reset">إعادة التعيين</button><button class="btn ghost" data-act="close">تراجع</button></div>`);break;
   case 'do-reset':S=seed();ensureDemo();me=U(me.id);save();closeModal();renderApp();toast('عادت البيانات التجريبية.','check');break;
+  case 'media-retry':if(RTC.lesson)startMedia(RTC.lesson);break;
+  case 'devices':devicesModal();break;
   case 'mic':toggleTrack('audio',el);break;
   case 'cam':toggleTrack('video',el);break;
   case 'share':toggleShare();break;
@@ -1097,7 +1136,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'leave':leaveRoom(false);break;
   }
 });
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='fTeacher'){saveTeacher(f);return}if(cloudSubmit(f))return;
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='fTeacher'){saveTeacher(f);return}if(f.id==='fDev'){applyDevices();return}if(cloudSubmit(f))return;
   if(f.id==='fLogin'){const em=$('#lE').value.trim().toLowerCase(),pw=$('#lP').value;const u=S.users.find(x=>x.email.toLowerCase()===em&&x.pass===pw);if(!u){$('#lErr').textContent='البريد أو كلمة المرور غير صحيحة. جرّب أحد الحسابات التجريبية (كلمة المرور: demo).';return}login(u)}
   if(f.id==='fSignup'){const em=$('#sE').value.trim().toLowerCase();if(S.users.some(x=>x.email.toLowerCase()===em)){$('#sErr').textContent='هذا البريد مسجل مسبقاً. سجّل الدخول بدلاً من ذلك.';return}
     const u={id:'s'+uid(),role:'student',name:$('#sN').value.trim(),email:em,pass:$('#sP').value,country:$('#sC').value.trim(),native:$('#sL').value.trim(),level:$('#sV').value,pkg:null,credits:0,stage:'lead',joined:Date.now(),notes:[]};
