@@ -742,8 +742,8 @@ function ensureDemo(){const now=Date.now();
   if(!S.lessons.some(l=>l.studentId==='s1'&&l.status==='scheduled'&&l.start+50*MIN>now&&l.start<now+3*H))S.lessons.push({id:'L'+uid(),studentId:'s1',teacherId:'t1',start:now+10*MIN,dur:50,status:'scheduled',room:rid(),r60:false,rDay:false,chat:[]});
   if(!S.lessons.some(l=>lstatus(l)==='live'&&l.studentId!=='s1'))S.lessons.push({id:'L'+uid(),studentId:'s5',teacherId:'t2',start:now-12*MIN,dur:50,status:'scheduled',room:rid(),r60:true,rDay:true,chat:[]});
   save()}
-function lstatus(l){if(l.status==='cancelled'||l.status==='noshow')return l.status;const now=Date.now();if(now>=l.start+l.dur*MIN)return 'done';if(now>=l.start)return 'live';return 'scheduled'}
-const canJoin=l=>{const s=lstatus(l),now=Date.now();return (s==='scheduled'||s==='live')&&now>=l.start-15*MIN};
+function lstatus(l){if(l.status==='cancelled'||l.status==='noshow')return l.status;if(l.open)return 'live';const now=Date.now();if(now>=l.start+l.dur*MIN)return 'done';if(now>=l.start)return 'live';return 'scheduled'}
+const canJoin=l=>{if(l.open&&l.status!=='cancelled')return true;const s=lstatus(l),now=Date.now();return (s==='scheduled'||s==='live')&&now>=l.start-15*MIN};
 const roomLink=l=>'الغرفة '+l.room;
 const setMe=id=>{SS.set('tashkeel-me',id);if(id==null){try{localStorage.removeItem('tashkeel-me-keep')}catch(e){}}else LS.set('tashkeel-me-keep',id)};
 let me=null;{const id=SS.get('tashkeel-me')||(CLOUD?null:LS.get('tashkeel-me-keep'));if(id)me=U(id)||null}
@@ -839,6 +839,7 @@ const upcoming=arr=>arr.filter(l=>['scheduled','live'].includes(lstatus(l))).sor
 function nextCard(l,side){
   if(!l)return `<div class="next empty-next"><h3>لا توجد دروس قادمة</h3>${side==='s'?'<button class="btn gold" data-act="go-tab" data-tab="book">احجز درسك الآن</button>':'<p style="color:rgba(247,243,234,.7);margin:0">ستظهر هنا الحجوزات الجديدة فور تأكيدها، ويصلك تنبيه بها.</p>'}</div>`;
   const o=side==='s'?T(l.teacherId):U(l.studentId),st=lstatus(l),target=st==='live'?l.start+l.dur*MIN:l.start;
+  if(l.open)return `<div class="next"><div><small><i class="dot"></i>غرفة تجريبية مفتوحة دائماً</small><h2>جرّب الاتصال<br><span>في أي وقت</span></h2><div class="who">${av(o.name,colorOf(o))}<div><b>${esc(o.name)}</b><small>${side==='s'?esc(o.spec):esc((o.country||'')+' · '+(o.level||''))}</small></div></div></div><div class="nx-r"><button class="btn gold big" data-act="join" data-id="${l.id}">${ic('cam')} دخول غرفة الدرس</button><small>لا تُخصم من الرصيد ولا تُغلق تلقائياً · ${roomLink(l)}</small></div></div>`;
   return `<div class="next"><div><small>${st==='live'?'<i class="dot"></i>الدرس جارٍ الآن':'درسك القادم'}</small><h2>${fD.format(l.start)}<br><span>${fT.format(l.start)}</span></h2><div class="who">${av(o.name,colorOf(o))}<div><b>${esc(o.name)}</b><small>${side==='s'?esc(o.spec):esc((o.country||'')+' · '+(o.level||''))}</small></div></div></div><div class="nx-r"><div class="cdw"><small>${st==='live'?'متبقٍ على نهاية الدرس':'يبدأ بعد'}</small><b data-cd="${target}">${cd(target)}</b></div><button class="btn gold big" data-act="join" data-id="${l.id}" data-join="${l.id}" ${canJoin(l)?'':'disabled'}>${ic('cam')} دخول غرفة الدرس</button><small>تُفتح الغرفة قبل الموعد بـ15 دقيقة · ${roomLink(l)}</small></div></div>`}
 
 function notifList(list,empty){if(!list.length)return `<p class="empty">${empty}</p>`;
@@ -1144,7 +1145,7 @@ const mapNotif=n=>({id:n.id,to:n.user_id,text:n.body,type:n.type,ch:(n.channels|
 async function cloudLoad(uid){
   const [profiles,lessons,pays,notifs]=await Promise.all([qd(sb.from('profiles').select('*')),qd(sb.from('lessons').select('*').order('start_at',{ascending:false}).limit(2000)),qd(sb.from('payments').select('*').order('created_at',{ascending:false}).limit(1000)),qd(sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(300)),loadTeachers()]);
   S.users=profiles.map(p=>({id:p.id,role:p.role,name:p.full_name,email:p.email,phone:p.phone,country:p.country||'',native:p.native_language||'',level:p.level,tz:p.timezone,pkg:p.package_id,credits:p.credits,stage:p.stage,trialUsed:p.trial_used,joined:Date.parse(p.created_at),notes:[],color:(T(p.id)||{}).color}));
-  S.lessons=lessons.map(l=>({id:l.id,studentId:l.student_id,teacherId:l.teacher_id,start:Date.parse(l.start_at),dur:l.duration_min,status:l.status,room:l.room,r60:l.reminded_hour,rDay:l.reminded_day,chat:[]}));
+  S.lessons=lessons.map(l=>({open:!!l.always_open,id:l.id,studentId:l.student_id,teacherId:l.teacher_id,start:Date.parse(l.start_at),dur:l.duration_min,status:l.status,room:l.room,r60:l.reminded_hour,rDay:l.reminded_day,chat:[]}));
   S.payments=pays.map(p=>({id:p.id,userId:p.student_id,amount:+p.amount_usd,pkg:p.package_id,time:Date.parse(p.created_at),status:p.status==='paid'?'مدفوع':p.status}));
   S.notifs=notifs.map(mapNotif);
   me=U(uid)||null;SLOTS={};
@@ -1181,7 +1182,7 @@ function cloudSubmit(f){if(!CLOUD)return false;
   return false}
 
 /* ---------- التحديث التلقائي ---------- */
-const APP_VER='2026.12.05-12';
+const APP_VER='2026.12.05-13';
 async function checkUpdate(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;try{const v=(await fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')).trim();
   if(v&&v!==APP_VER){if(RTC.lesson){if(!window.__updNote){window.__updNote=1;toast('يتوفر تحديث للتطبيق، وسيُطبّق بعد انتهاء الدرس.')}return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
@@ -1347,7 +1348,7 @@ window.addEventListener('storage',e=>{if(CLOUD||e.key!==KEY||!e.newValue)return;
 
 /* ---------- clocks ---------- */
 setInterval(()=>{$$('[data-cd]').forEach(el=>el.textContent=cd(+el.dataset.cd));$$('[data-join]').forEach(b=>{const l=S.lessons.find(x=>x.id===b.dataset.join);if(l)b.disabled=!canJoin(l)});
-  if(RTC.lesson){const l=RTC.lesson,now=Date.now(),el=$('#rTime');if(el)el.textContent=now<l.start?'يبدأ بعد '+cd(l.start):now<l.start+l.dur*MIN?'متبقٍ '+cd(l.start+l.dur*MIN):'انتهى وقت الدرس'}},1000);
+  if(RTC.lesson){const l=RTC.lesson,now=Date.now(),el=$('#rTime');if(el)el.textContent=l.open?'غرفة تجريبية':now<l.start?'يبدأ بعد '+cd(l.start):now<l.start+l.dur*MIN?'متبقٍ '+cd(l.start+l.dur*MIN):'انتهى وقت الدرس'}},1000);
 setInterval(tick,15000);
 
 /* ---------- boot ---------- */
