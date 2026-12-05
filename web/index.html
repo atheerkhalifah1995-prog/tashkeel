@@ -585,7 +585,7 @@ a{color:inherit}
 .cb{display:grid;justify-items:center;gap:4px;min-width:72px;padding:10px 8px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:var(--ivory);cursor:pointer;font-size:12px}
 .cb svg{width:22px;height:22px}.cb:hover{background:rgba(255,255,255,.14)}
 .cb.off{background:#5a2a2a;color:#ffb4ab}.cb.act{background:var(--gold);color:var(--navy)}
-.cb.end{background:#b0463c;min-width:96px}.cb.end:hover{background:#c4544a}
+.cb.na{opacity:.45}.cb.end{background:#b0463c;min-width:96px}.cb.end:hover{background:#c4544a}
 @media(max-width:860px){.rbody{grid-template-columns:minmax(0,1fr)}.rchat{position:absolute;inset:70px 0 90px;margin:10px;background:#0b1730;z-index:5}.rbody:not(.nochat) .stage{visibility:hidden}.rbody{position:relative}.cb{min-width:58px}}
 </style>
 <div id="v-room" hidden></div>
@@ -927,7 +927,7 @@ function startRoom(l){RTC.lesson=l;RTC.replied=false;RTC.remoteId=null;const oth
   <div class="pip" id="pip"><video id="vLocal" autoplay playsinline muted></video><div class="vph" id="localPh">${av(me.name,colorOf(me))}</div><span class="tag">أنت</span></div>
   <div class="mnote" id="mediaNote" hidden><span id="mediaMsg"></span><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold sm" data-act="media-retry">إعادة المحاولة</button><button class="btn ghost sm" style="color:var(--ivory)" data-act="devices">اختيار الأجهزة</button></div></div><span class="rmute" id="rMute" hidden>المايك مغلق عند الطرف الآخر</span></div>
   <aside class="rchat"><h3>المحادثة</h3><div class="msgs" id="msgs">${(l.chat||[]).map(m=>msgHtml(m.n,m.t,m.n===me.name)).join('')}</div><form id="fChat"><input id="chatIn" placeholder="اكتب رسالة…" autocomplete="off" aria-label="رسالة"><button class="btn gold sm" style="min-height:44px">إرسال</button></form></aside></div>
-  <div class="rbar"><button class="cb" data-act="mic" id="bMic">${ic('mic')}<span>المايك</span></button><button class="cb" data-act="cam" id="bCam">${ic('cam')}<span>الكاميرا</span></button><button class="cb" data-act="share" id="bShare">${ic('screen')}<span>مشاركة الشاشة</span></button><button class="cb" data-act="devices" id="bDev">${ic('gear')}<span>الأجهزة</span></button><button class="cb act" data-act="chatpanel" id="bChat">${ic('chat')}<span>المحادثة</span></button><button class="cb end" data-act="leave">${ic('end')}<span>مغادرة</span></button></div></div>`;
+  <div class="rbar"><button class="cb" data-act="mic" id="bMic">${ic('mic')}<span>المايك</span></button><button class="cb" data-act="cam" id="bCam">${ic('cam')}<span>الكاميرا</span></button><button class="cb${canShare()?'':' na'}" data-act="share" id="bShare" title="${canShare()?'مشاركة الشاشة':'متاحة من الكمبيوتر فقط'}">${ic('screen')}<span>مشاركة الشاشة</span></button><button class="cb" data-act="devices" id="bDev">${ic('gear')}<span>الأجهزة</span></button><button class="cb act" data-act="chatpanel" id="bChat">${ic('chat')}<span>المحادثة</span></button><button class="cb end" data-act="leave">${ic('end')}<span>مغادرة</span></button></div></div>`;
   if(innerWidth<=860)$('#rBody').classList.add('nochat'),$('#bChat').classList.remove('act');
   openChannel(l.room);
   if(CLOUD)sb.from('lesson_messages').select('body,sender_id').eq('lesson_id',l.id).order('created_at').then(({data})=>{const b=$('#msgs');if(b&&data){b.innerHTML=data.map(m=>msgHtml((U(m.sender_id)||{}).name||'',m.body,m.sender_id===me.id)).join('');b.scrollTop=b.scrollHeight}});
@@ -939,7 +939,8 @@ function onSigStorage(e){if(e.key===RTC.lsKey&&e.newValue){try{onSig(JSON.parse(
 function send(m){m.from=RTC.peer;m.name=me.name;m.nonce=uid()+uid();if(CLOUD){if(!RTC.rt)return;if(RTC.ready)RTC.rt.send({type:'broadcast',event:'sig',payload:m});else RTC.q.push(m);return}try{RTC.bc&&RTC.bc.postMessage(m)}catch(e){}LS.set(RTC.lsKey,m)}
 function setStat(t,ok){const s=$('#rStat');if(s){s.textContent=t;s.classList.toggle('ok',!!ok)}}
 function newPC(){closePC();const pc=new RTCPeerConnection({iceServers:CFG.iceServers||[{urls:'stun:stun.l.google.com:19302'}]});RTC.pc=pc;RTC.pend=[];
-  if(RTC.local){RTC.local.getTracks().forEach(t=>pc.addTrack(t,RTC.local));if(RTC.screen){const s=pc.getSenders().find(x=>x.track&&x.track.kind==='video');s&&s.replaceTrack(RTC.screen.getVideoTracks()[0])}}
+  if(RTC.local){RTC.local.getTracks().forEach(t=>pc.addTrack(t,RTC.local));if(RTC.screen){const s=pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s)s.replaceTrack(RTC.screen.getVideoTracks()[0]);else pc.addTrack(RTC.screen.getVideoTracks()[0],RTC.screen)}}
+  else if(RTC.screen){pc.addTransceiver('audio',{direction:'recvonly'});pc.addTrack(RTC.screen.getVideoTracks()[0],RTC.screen)}
   else{pc.addTransceiver('audio',{direction:'recvonly'});pc.addTransceiver('video',{direction:'recvonly'})}
   pc.onicecandidate=e=>{if(e.candidate)send({type:'ice',to:RTC.remoteId,c:e.candidate.toJSON()})};
   pc.ontrack=e=>{const v=$('#vRemote');const st=e.streams[0]||new MediaStream([e.track]);if(v&&v.srcObject!==st)v.srcObject=st;const ph=$('#remotePh');ph&&(ph.hidden=true);setStat('متصل',true)};
@@ -962,9 +963,22 @@ function addChat(n,t,mine){const l=RTC.lesson;if(!l)return;if(CLOUD&&mine)sb.fro
 async function renegotiate(){if(!RTC.pc||!RTC.remoteId)return;const o=await RTC.pc.createOffer();await RTC.pc.setLocalDescription(o);send({type:'offer',to:RTC.remoteId,sdp:{type:o.type,sdp:o.sdp}})}
 function replaceVideo(tr){if(!RTC.pc)return;let s=RTC.pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s){s.replaceTrack(tr);return}
   const tv=RTC.pc.getTransceivers().find(t=>t.receiver.track&&t.receiver.track.kind==='video');if(tv&&tr){tv.direction='sendrecv';tv.sender.replaceTrack(tr);renegotiate()}}
+const canShare=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isMac=/Mac/i.test(navigator.platform||navigator.userAgent)&&!(navigator.maxTouchPoints>1);
+function shareHelp(kind){const mac=`<li><span>في Mac: افتح <b>إعدادات النظام ← الخصوصية والأمان ← تسجيل الشاشة</b>، وفعّل <b>Google Chrome</b> (أو المتصفح الذي تستخدمه).</span></li><li><span>أغلق المتصفح تماماً وأعد فتحه، ثم ادخل الغرفة واضغط «مشاركة الشاشة».</span></li>`;
+  const win=`<li><span>تأكد أنك تستخدم Chrome أو Edge أو Firefox بإصدار حديث على الكمبيوتر.</span></li><li><span>عند ظهور نافذة الاختيار، اختر «الشاشة بأكملها» أو «نافذة» أو «علامة تبويب» ثم اضغط «مشاركة».</span></li>`;
+  modal(`<h2>مشاركة الشاشة</h2><p class="muted">${kind==='mobile'?'مشاركة الشاشة غير مدعومة من المتصفحات على الجوال والآيباد. شارك الشاشة من كمبيوتر (Windows أو Mac)، ويمكن للطالب المتابعة من جواله بشكل طبيعي.':kind==='system'?'نظام التشغيل منع المتصفح من تسجيل الشاشة. فعّل الإذن مرة واحدة:':'تعذّر بدء المشاركة. جرّب ما يلي:'}</p>${kind==='mobile'?'':`<ol class="flow" style="margin:16px 0">${isMac?mac:win}</ol>`}<button class="btn gold wide" data-act="close">فهمت</button>`)}
 async function toggleShare(){if(RTC.screen){stopShare();return}
-  try{RTC.screen=await navigator.mediaDevices.getDisplayMedia({video:true});const tr=RTC.screen.getVideoTracks()[0];replaceVideo(tr);$('#vLocal').srcObject=RTC.screen;$('#localPh').hidden=true;$('#pip').classList.add('scr');tr.onended=stopShare;$('#bShare').classList.add('act');send({type:'sharing',on:true})}
-  catch(e){RTC.screen=null;toast('تعذّرت مشاركة الشاشة في هذه البيئة. جرّبها من ملف المنصة في Chrome.','screen')}}
+  if(!canShare()){shareHelp('mobile');return}
+  try{RTC.screen=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:30}},audio:false})}
+  catch(e){RTC.screen=null;const m=(e&&e.message)||'';
+    if(e&&e.name==='NotAllowedError'&&/system/i.test(m))return shareHelp('system');
+    if(e&&e.name==='NotAllowedError')return toast('أُلغيت مشاركة الشاشة.','screen');
+    if(e&&(e.name==='NotReadableError'||e.name==='AbortError'))return shareHelp(isMac?'system':'other');
+    return shareHelp('other')}
+  const tr=RTC.screen.getVideoTracks()[0];if(tr&&'contentHint' in tr)tr.contentHint='detail';
+  replaceVideo(tr);$('#vLocal').srcObject=RTC.screen;$('#localPh').hidden=true;$('#pip').classList.add('scr');tr.onended=stopShare;$('#bShare').classList.add('act');send({type:'sharing',on:true});sendState();
+  if(!RTC.pc)toast('بدأت المشاركة، وستظهر للطرف الآخر فور دخوله الغرفة.','screen')}
 function stopShare(){if(!RTC.screen)return;RTC.screen.getTracks().forEach(t=>t.stop());RTC.screen=null;const cam=RTC.local&&RTC.local.getVideoTracks()[0];replaceVideo(cam||null);const v=$('#vLocal');if(v){v.srcObject=RTC.local||null;$('#localPh').hidden=!!RTC.local;$('#pip').classList.remove('scr')}$('#bShare')&&$('#bShare').classList.remove('act');send({type:'sharing',on:false})}
 
 /* ---------- الكاميرا والمايكروفون ---------- */
