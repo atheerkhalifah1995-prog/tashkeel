@@ -10,6 +10,7 @@ supabase/
   migrations/           ← الجداول، الصلاحيات (RLS)، دوال الحجز والتذكير، Realtime وcron
   seed.sql              ← الباقات وحسابات تجريبية
   functions/dispatch-notifications/  ← إرسال البريد (Resend) وواتساب (Cloud API)
+  functions/admin-teachers/          ← إضافة معلم من لوحة التحكم (ينشئ حساب الدخول)
 .github/workflows/
   pages.yml             ← نشر الواجهة على GitHub Pages
   supabase.yml          ← تطبيق الترحيلات ونشر الدالة تلقائياً
@@ -32,6 +33,8 @@ supabase/
 | `crm_notes` | ملاحظات متابعة الإدارة |
 
 **دوال الخادم (RPC):** `book_lesson` (يتحقق من الرصيد والتوفر ويمنع التعارض)، `cancel_lesson` (يعيد الرصيد إذا كان الإلغاء قبل 12 ساعة)، `join_lesson` (تُفتح الغرفة قبل الموعد بـ15 دقيقة فقط)، `available_slots`، `toggle_availability`، `start_trial`، `demo_purchase`، `admin_set_stage`، `admin_add_credit`، `process_reminders`.
+
+**إضافة المعلمين:** من لوحة التحكم ← المعلمون ← «إضافة معلم». يُنشأ حساب الدخول عبر دالة `admin-teachers` (للمدير فقط)، وتُرفع الصورة إلى Storage في `teacher-photos`.
 
 **الحماية:** RLS على كل الجداول. الطالب لا يرى إلا بياناته، والمعلم يرى طلابه ودروسه فقط، والمدير يرى كل شيء. الرصيد والدور والمرحلة لا تتغير إلا عبر دوال الخادم.
 

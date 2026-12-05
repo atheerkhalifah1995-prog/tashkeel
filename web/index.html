@@ -883,7 +883,7 @@ function stuDrawer(id){const u=U(id),ls=S.lessons.filter(l=>l.studentId===id).so
   <h3 style="font-size:16px;margin-top:20px">سجل الدروس (${ls.length})</h3><div class="scroll" style="max-height:260px;overflow-y:auto"><table class="tbl"><tbody>${ls.slice(0,40).map(l=>`<tr><td>${fDs.format(l.start)} · ${fT.format(l.start)}</td><td>${esc(T(l.teacherId).name)}</td><td>${pill(lstatus(l))}</td></tr>`).join('')||'<tr><td class="empty">لا دروس.</td></tr>'}</tbody></table></div>`,'wide')}
 
 P.admin.teachers=()=>{const now=Date.now();
-  return `<div class="ph"><div><h1>المعلمون</h1><p>إيقاف المعلم يخفيه من صفحة الحجز دون حذف دروسه.</p></div></div><div class="card"><table class="tbl stack"><thead><tr><th>المعلم</th><th>التخصص</th><th class="num">ساعات أسبوعية</th><th class="num">دروس الشهر</th><th class="num">الحضور</th><th class="num">التقييم</th><th class="num">مستحقات الشهر</th><th>الحالة</th></tr></thead><tbody>${S.teachers.map(t=>{const ls=S.lessons.filter(l=>l.teacherId===t.id),m=ls.filter(l=>l.start>=monthStart(0)&&lstatus(l)==='done').length,p=ls.filter(l=>l.start>now-30*D&&['done','noshow'].includes(lstatus(l))),att=p.length?Math.round(p.filter(l=>lstatus(l)==='done').length/p.length*100):100;return `<tr><td><div class="nm">${av(t.name,t.color)}<div><b>${esc(t.name)}</b><small dir="ltr" style="text-align:end">${esc(t.email)}</small></div></div></td><td>${esc(t.spec)}</td><td class="num">${Object.values(t.avail).reduce((a,b)=>a+b.length,0)}</td><td class="num">${m}</td><td class="num">${att}%</td><td class="num">★ ${t.rating.toFixed(1)}</td><td class="num">${money(m*RATE)}</td><td><button class="btn sm ${t.active?'navy':'ghost'}" data-act="t-toggle" data-id="${t.id}">${t.active?'نشط':'موقوف'}</button></td></tr>`}).join('')}</tbody></table></div>`};
+  return `<div class="ph"><div><h1>المعلمون</h1><p>${S.teachers.length} معلمين. أضف معلماً جديداً لينشأ له حساب دخول فوراً، وإيقاف المعلم يخفيه من صفحة الحجز دون حذف دروسه.</p></div><button class="btn gold" data-act="t-new">+ إضافة معلم</button></div><div class="card"><table class="tbl stack"><thead><tr><th>المعلم</th><th>التخصص</th><th class="num">ساعات أسبوعية</th><th class="num">دروس الشهر</th><th class="num">الحضور</th><th class="num">التقييم</th><th class="num">مستحقات الشهر</th><th>الحالة</th><th></th></tr></thead><tbody>${S.teachers.map(t=>{const ls=S.lessons.filter(l=>l.teacherId===t.id),m=ls.filter(l=>l.start>=monthStart(0)&&lstatus(l)==='done').length,p=ls.filter(l=>l.start>now-30*D&&['done','noshow'].includes(lstatus(l))),att=p.length?Math.round(p.filter(l=>lstatus(l)==='done').length/p.length*100):100;return `<tr><td><div class="nm">${av(t.name,t.color)}<div><b>${esc(t.name)}</b><small dir="ltr" style="text-align:end">${esc((U(t.id)||{}).email||t.email||'')}</small></div></div></td><td>${esc(t.spec)}</td><td class="num">${Object.values(t.avail).reduce((a,b)=>a+b.length,0)}</td><td class="num">${m}</td><td class="num">${att}%</td><td class="num">★ ${t.rating.toFixed(1)}</td><td class="num">${money(m*RATE)}</td><td><button class="btn sm ${t.active?'navy':'ghost'}" data-act="t-toggle" data-id="${t.id}">${t.active?'نشط':'موقوف'}</button></td><td><button class="btn ghost sm" data-act="t-edit" data-id="${t.id}">تعديل</button></td></tr>`}).join('')}</tbody></table></div>`};
 
 const lesRows=(f='')=>{const now=Date.now();const list=S.lessons.filter(l=>!f||lstatus(l)===f).sort((a,b)=>Math.abs(a.start-now)-Math.abs(b.start-now)).slice(0,80);
   return list.map(l=>{const s=U(l.studentId),t=T(l.teacherId),st=lstatus(l);return `<tr><td>${fDs.format(l.start)} · <span style="white-space:nowrap">${fT.format(l.start)}</span></td><td>${esc(s.name)}</td><td>${esc(t.name)}</td><td dir="ltr" style="text-align:end;font-size:13px">${l.room}</td><td>${l.r60?'✓ أُرسل':l.rDay?'صباحي فقط':'مجدول'}</td><td>${pill(st)}</td><td>${st==='scheduled'?`<button class="btn ghost sm" data-act="cancel-lesson" data-id="${l.id}">إلغاء</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">لا دروس.</td></tr>'};
@@ -1010,8 +1010,54 @@ function cloudSubmit(f){if(!CLOUD)return false;
   if(f.id==='fNote'){const id=f.dataset.id,t=$('#noteIn').value.trim();if(t)sb.from('crm_notes').insert({student_id:id,author_id:me.id,body:t}).then(async({error})=>{if(error)return toast(errMsg(error));await cloudLoad(me.id);stuDrawer(id)});return true}
   return false}
 
+/* ---------- إدارة المعلمين ---------- */
+const TCOLORS=['#b08a3e','#2f5aa8','#7a4a8c','#2f7a60','#a14c3f','#356c8c','#5d6b2f','#8c4466'];
+const genPass=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';let s='';const r=new Uint32Array(12);crypto.getRandomValues(r);r.forEach(x=>s+=a[x%a.length]);return 'Tk-'+s};
+let tPhoto=null;
+function teacherModal(id){const t=id&&T(id),u=id&&U(id);tPhoto=null;
+  modal(`<h2>${t?'تعديل بيانات المعلم':'إضافة معلم جديد'}</h2><p class="muted">${t?'تظهر التعديلات فوراً في صفحة الحجز والموقع التعريفي.':'سيُنشأ للمعلم حساب دخول بالبريد وكلمة المرور المؤقتة أدناه، مع ساعات توفر افتراضية يعدّلها من جدوله.'}</p>
+  <form id="fTeacher" data-id="${t?t.id:''}" style="margin-top:16px">
+   <div style="display:flex;gap:16px;align-items:center;margin-bottom:14px"><span id="tPrev" class="av" style="width:72px;height:72px;font-size:26px;--c:${t?t.color:TCOLORS[0]}">${t&&tImg(t)?`<img src="${tImg(t)}" alt="">`:'+'}</span><div class="fld" style="margin:0;flex:1"><label for="tPhotoIn">الصورة الشخصية</label><input class="inp" id="tPhotoIn" type="file" accept="image/jpeg,image/png,image/webp" style="padding-top:8px"></div></div>
+   <div class="frow"><div class="fld"><label for="tName">الاسم كما يظهر للطلاب</label><input class="inp" id="tName" required maxlength="120" value="${esc(t?t.name:'أ. ')}"></div>
+   <div class="fld"><label for="tSpec">التخصص</label><input class="inp" id="tSpec" required maxlength="120" placeholder="المحادثة والنطق" value="${esc(t?t.spec:'')}"></div></div>
+   ${t?'':`<div class="frow"><div class="fld"><label for="tEmail">البريد الإلكتروني للدخول</label><input class="inp" id="tEmail" type="email" required dir="ltr"></div>
+   <div class="fld"><label for="tPass">كلمة مرور مؤقتة</label><input class="inp" id="tPass" required minlength="8" dir="ltr" value="${genPass()}"></div></div>`}
+   <div class="frow"><div class="fld"><label for="tLangs">اللغات التي يتحدثها</label><input class="inp" id="tLangs" maxlength="200" dir="ltr" placeholder="English · Français" value="${esc(t?t.langs:'')}"></div>
+   <div class="fld"><label for="tColor">لون البطاقة</label><select class="inp" id="tColor">${TCOLORS.map(c=>`<option value="${c}" ${t&&t.color===c?'selected':''} style="background:${c};color:#fff">${c}</option>`).join('')}</select></div></div>
+   <div class="fld"><label for="tBio">نبذة قصيرة</label><textarea class="inp" id="tBio" maxlength="600" rows="2" style="padding:10px 14px;min-height:70px">${esc(t?t.bio:'')}</textarea></div>
+   <p class="err" id="tErr"></p>
+   <button class="btn gold wide" id="tSave">${t?'حفظ التعديلات':'إنشاء حساب المعلم'}</button>
+  </form>`,'wide')}
+function shrinkImage(file){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const S2=400,c=document.createElement('canvas');c.width=c.height=S2;const k=Math.max(S2/img.width,S2/img.height),w=img.width*k,h=img.height*k;c.getContext('2d').drawImage(img,(S2-w)/2,(S2-h)/2,w,h);URL.revokeObjectURL(url);c.toBlob(b=>ok({blob:b,dataUrl:c.toDataURL('image/jpeg',.85)}),'image/jpeg',.85)};img.onerror=()=>no(new Error('تعذّر قراءة الصورة'));img.src=url})}
+async function uploadPhoto(id){if(!tPhoto)return null;const path=id+'/photo-'+Date.now()+'.jpg';const {error}=await sb.storage.from('teacher-photos').upload(path,tPhoto.blob,{contentType:'image/jpeg',upsert:true});if(error)throw error;return sb.storage.from('teacher-photos').getPublicUrl(path).data.publicUrl}
+async function fnError(error){try{const j=await error.context.json();return j.error||error.message}catch(e){return error.message}}
+async function saveTeacher(f){const id=f.dataset.id,btn=$('#tSave'),err=$('#tErr');err.textContent='';btn.disabled=true;
+  const v={full_name:$('#tName').value.trim(),specialty:$('#tSpec').value.trim(),languages:$('#tLangs').value.trim(),bio:$('#tBio').value.trim(),color:$('#tColor').value};
+  try{
+    if(!CLOUD){
+      if(id){const t=T(id),u=U(id);Object.assign(t,{name:v.full_name,spec:v.specialty,langs:v.languages,bio:v.bio,color:v.color});if(tPhoto)t.photoUrl=tPhoto.dataUrl;if(u){u.name=v.full_name;u.color=v.color}}
+      else{const email=$('#tEmail').value.trim().toLowerCase();if(S.users.some(x=>x.email.toLowerCase()===email))throw new Error('email_exists');const nid='t'+uid();
+        S.teachers.push({id:nid,name:v.full_name,spec:v.specialty,langs:v.languages,bio:v.bio,color:v.color,rating:5,active:true,email,photoUrl:tPhoto?tPhoto.dataUrl:'',avail:Object.fromEntries([0,1,2,3,4].map(d=>[d,[16,17,18,19,20,21]]))});
+        S.users.push({id:nid,role:'teacher',name:v.full_name,email,pass:$('#tPass').value,color:v.color})}
+      save()}
+    else if(id){
+      const photo=await uploadPhoto(id);const tu={specialty:v.specialty,languages:v.languages||null,bio:v.bio||null,color:v.color};if(photo)tu.photo_url=photo;
+      await qd(sb.from('teachers').update(tu).eq('id',id).select());await qd(sb.from('profiles').update({full_name:v.full_name}).eq('id',id).select());await cloudLoad(me.id)}
+    else{
+      const body={...v,email:$('#tEmail').value.trim(),password:$('#tPass').value,timezone:'Asia/Riyadh'};
+      const {data,error}=await sb.functions.invoke('admin-teachers',{body});if(error)throw new Error(await fnError(error));
+      const photo=await uploadPhoto(data.id).catch(()=>null);if(photo)await sb.from('teachers').update({photo_url:photo}).eq('id',data.id);
+      await cloudLoad(me.id)}
+    renderApp();
+    if(id){closeModal();toast('حُفظت بيانات المعلم.','check')}
+    else{const em=$('#tEmail').value.trim(),pw=$('#tPass').value;const link=location.href.split('#')[0]+'#teacher';
+      modal(`<h2>تم إنشاء حساب المعلم</h2><p class="muted">أرسل هذه البيانات للمعلم، وننصحه بتغيير كلمة المرور بعد أول دخول.</p><dl class="dl"><dt>رابط الدخول</dt><dd dir="ltr" style="text-align:end;word-break:break-all">${esc(link)}</dd><dt>البريد</dt><dd dir="ltr" style="text-align:end">${esc(em)}</dd><dt>كلمة المرور</dt><dd dir="ltr" style="text-align:end">${esc(pw)}</dd></dl><button class="btn gold wide" data-act="copy-cred" data-text="${esc('منصة تشكيل\nرابط الدخول: '+link+'\nالبريد: '+em+'\nكلمة المرور: '+pw)}">نسخ البيانات</button>`)}
+  }catch(e){const m=e.message||String(e);err.textContent=m.includes('email_exists')?'هذا البريد مسجل مسبقاً.':m.includes('invalid_input')?'تحقق من الاسم والبريد والتخصص، وكلمة مرور من 8 أحرف على الأقل.':m.includes('forbidden')?'هذا الإجراء للمدير فقط.':'تعذّر الحفظ: '+m}
+  finally{btn.disabled=false}}
+document.addEventListener('change',async e=>{if(e.target.id!=='tPhotoIn'||!e.target.files[0])return;try{tPhoto=await shrinkImage(e.target.files[0]);$('#tPrev').innerHTML=`<img src="${tPhoto.dataUrl}" alt="">`}catch(x){toast(x.message)}});
+
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el){if(e.target.id==='modal')closeModal();return}const a=el.dataset.act;if(cloudAct(a,el))return;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el){if(e.target.id==='modal')closeModal();return}const a=el.dataset.act;if(a==='t-new'){teacherModal(null);return}if(a==='t-edit'){teacherModal(el.dataset.id);return}if(a==='copy-cred'){navigator.clipboard.writeText(el.dataset.text).then(()=>toast('نُسخت البيانات.','check')).catch(()=>toast('تعذّر النسخ؛ انسخها يدوياً.'));return}if(cloudAct(a,el))return;
   switch(a){
   case 'home':e.preventDefault();location.hash='';window.scrollTo(0,0);break;
   case 'menu':$('#hnav').classList.toggle('open');break;
@@ -1051,7 +1097,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'leave':leaveRoom(false);break;
   }
 });
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(cloudSubmit(f))return;
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='fTeacher'){saveTeacher(f);return}if(cloudSubmit(f))return;
   if(f.id==='fLogin'){const em=$('#lE').value.trim().toLowerCase(),pw=$('#lP').value;const u=S.users.find(x=>x.email.toLowerCase()===em&&x.pass===pw);if(!u){$('#lErr').textContent='البريد أو كلمة المرور غير صحيحة. جرّب أحد الحسابات التجريبية (كلمة المرور: demo).';return}login(u)}
   if(f.id==='fSignup'){const em=$('#sE').value.trim().toLowerCase();if(S.users.some(x=>x.email.toLowerCase()===em)){$('#sErr').textContent='هذا البريد مسجل مسبقاً. سجّل الدخول بدلاً من ذلك.';return}
     const u={id:'s'+uid(),role:'student',name:$('#sN').value.trim(),email:em,pass:$('#sP').value,country:$('#sC').value.trim(),native:$('#sL').value.trim(),level:$('#sV').value,pkg:null,credits:0,stage:'lead',joined:Date.now(),notes:[]};
