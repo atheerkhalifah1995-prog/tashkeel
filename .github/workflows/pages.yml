@@ -1,4 +1,5 @@
 name: نشر الواجهة على GitHub Pages
+# الموقع: https://atheerkhalifah1995-prog.github.io/tashkeel/
 on:
   push:
     branches: [main]
