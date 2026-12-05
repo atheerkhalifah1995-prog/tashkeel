@@ -6,6 +6,10 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 let cache: { t: number; v: unknown[] } | null = null;
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  // للمستخدمين المسجّلين فقط
+  const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: { user } } = await sb.auth.getUser(jwt);
+  if (!user) return new Response(JSON.stringify({ iceServers: [] }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
   let iceServers: unknown[] = [];
   try {
     if (cache && cache.t > Date.now() - 10 * 60e3) iceServers = cache.v;
