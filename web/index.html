@@ -585,6 +585,16 @@ a{color:inherit}
 .cb{display:grid;justify-items:center;gap:4px;min-width:72px;padding:10px 8px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:var(--ivory);cursor:pointer;font-size:12px}
 .cb svg{width:22px;height:22px}.cb:hover{background:rgba(255,255,255,.14)}
 .cb.off{background:#5a2a2a;color:#ffb4ab}.cb.act{background:var(--gold);color:var(--navy)}
+.shmenu{display:grid;gap:10px;margin-top:16px}.shmenu button{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;align-items:center;text-align:start;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer}.shmenu button:hover{border-color:var(--gold)}.shmenu svg{grid-row:1/3;width:44px;height:44px;padding:10px;border-radius:12px;background:var(--navy);color:var(--gold2)}.shmenu b{font-size:16px}.shmenu small{color:var(--muted)}
+.board{position:absolute;inset:0;z-index:3;background:#0a1430;display:flex;flex-direction:column}
+.bwrap{flex:1;min-height:0;display:grid;place-items:center;padding:10px}
+.bwrap canvas{background:#fff;border-radius:10px;touch-action:none;cursor:crosshair;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.btools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px 10px 12px}
+.bsw{width:32px;height:32px;border-radius:50%;border:3px solid transparent;background:var(--c);cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.3)}.bsw.on{border-color:#fff}
+.bt{min-width:40px;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:inline-grid;place-items:center;grid-auto-flow:column;gap:6px;padding:0 8px}.bt svg{width:20px;height:20px}.bt i{display:block;border-radius:50%;background:#fff}.bt.on{background:var(--gold);color:var(--navy)}.bt.on i{background:var(--navy)}
+.bt.bx{background:#b0463c;font-size:13px}.bsep{width:1px;height:26px;background:rgba(255,255,255,.2);margin:0 4px}.bpg{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:14px}
+.stage.boarding #vRemote{position:absolute;top:12px;inset-inline-start:12px;width:min(200px,30%);height:auto;aspect-ratio:4/3;z-index:4;border-radius:12px;border:2px solid rgba(255,255,255,.2)}
+.stage.boarding .pip,.stage.boarding #rTag,.stage.boarding #remotePh{display:none}
 .cb.na{opacity:.45}.cb.end{background:#b0463c;min-width:96px}.cb.end:hover{background:#c4544a}
 @media(max-width:860px){.rbody{grid-template-columns:minmax(0,1fr)}.rchat{position:absolute;inset:70px 0 90px;margin:10px;background:#0b1730;z-index:5}.rbody:not(.nochat) .stage{visibility:hidden}.rbody{position:relative}.cb{min-width:58px}}
 </style>
@@ -646,7 +656,7 @@ const sameDay=(a,b)=>dayStart(a)===dayStart(b);
 const monthStart=k=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()-k,1).getTime()};
 const rel=t=>{const d=t-Date.now(),a=Math.abs(d);if(a<MIN)return 'الآن';const m=Math.round(a/MIN);const s=m<60?m+' دقيقة':m<1440?Math.round(m/60)+' ساعة':Math.round(m/1440)+' يوم';return d>0?'بعد '+s:'قبل '+s};
 const cd=t=>{const s=Math.max(0,Math.floor((t-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
-const ICONS={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',card:'M3 6h18v12H3zM3 10h18M7 15h4',bell:'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',flow:'M3 5h5v14H3zM10 5h5v9h-5zM17 5h4v5h-4z',money:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',clock:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',cam:'M3 7h12v10H3zM15 10l6-3v10l-6-3',screen:'M3 4h18v12H3zM8 20h8M12 16v4',chat:'M4 5h16v11H8l-4 4z',end:'M4 15c4.5-4 11.5-4 16 0l-2.5 3-3-1.2V14a8 8 0 0 0-5 0v2.8L6.5 18z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',check:'M5 12l5 5 9-10',teach:'M3 8l9-4 9 4-9 4zM7 10v5c3 2 7 2 10 0v-5',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',download:'M12 3v12M7 10l5 5 5-5M5 21h14',share:'M12 3v12M8 7l4-4 4 4M5 12v8h14v-8',plus:'M12 5v14M5 12h14',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'};
+const ICONS={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',card:'M3 6h18v12H3zM3 10h18M7 15h4',bell:'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',flow:'M3 5h5v14H3zM10 5h5v9h-5zM17 5h4v5h-4z',money:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',clock:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',cam:'M3 7h12v10H3zM15 10l6-3v10l-6-3',screen:'M3 4h18v12H3zM8 20h8M12 16v4',chat:'M4 5h16v11H8l-4 4z',end:'M4 15c4.5-4 11.5-4 16 0l-2.5 3-3-1.2V14a8 8 0 0 0-5 0v2.8L6.5 18z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',check:'M5 12l5 5 9-10',teach:'M3 8l9-4 9 4-9 4zM7 10v5c3 2 7 2 10 0v-5',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',pen:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',eraser:'M7 21h10M4.5 14.5l8-8 6 6-6.5 6.5H9z',undo:'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',file:'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h4',chevL:'M15 18l-6-6 6-6',chevR:'M9 18l6-6-6-6',x:'M6 6l12 12M18 6L6 18',download:'M12 3v12M7 10l5 5 5-5M5 21h14',share:'M12 3v12M8 7l4-4 4 4M5 12v8h14v-8',plus:'M12 5v14M5 12h14',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[n]||''}"/></svg>`;
 const LOGO=`<span class="lg"><span class="lg-d" aria-hidden="true">تَشْكِيل</span><span class="lg-b">تشكيل</span></span>`;
 const PALETTE=['#2a4380','#8a6420','#3f7d68','#7a4a8c','#a14c3f','#356c8c','#5d6b2f','#8c4466'];
@@ -927,7 +937,7 @@ function startRoom(l){RTC.lesson=l;RTC.replied=false;RTC.remoteId=null;const oth
   <div class="pip" id="pip"><video id="vLocal" autoplay playsinline muted></video><div class="vph" id="localPh">${av(me.name,colorOf(me))}</div><span class="tag">أنت</span></div>
   <div class="mnote" id="mediaNote" hidden><span id="mediaMsg"></span><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold sm" data-act="media-retry">إعادة المحاولة</button><button class="btn ghost sm" style="color:var(--ivory)" data-act="devices">اختيار الأجهزة</button></div></div><span class="rmute" id="rMute" hidden>المايك مغلق عند الطرف الآخر</span></div>
   <aside class="rchat"><h3>المحادثة</h3><div class="msgs" id="msgs">${(l.chat||[]).map(m=>msgHtml(m.n,m.t,m.n===me.name)).join('')}</div><form id="fChat"><input id="chatIn" placeholder="اكتب رسالة…" autocomplete="off" aria-label="رسالة"><button class="btn gold sm" style="min-height:44px">إرسال</button></form></aside></div>
-  <div class="rbar"><button class="cb" data-act="mic" id="bMic">${ic('mic')}<span>المايك</span></button><button class="cb" data-act="cam" id="bCam">${ic('cam')}<span>الكاميرا</span></button><button class="cb${canShare()?'':' na'}" data-act="share" id="bShare" title="${canShare()?'مشاركة الشاشة':'متاحة من الكمبيوتر فقط'}">${ic('screen')}<span>مشاركة الشاشة</span></button><button class="cb" data-act="devices" id="bDev">${ic('gear')}<span>الأجهزة</span></button><button class="cb act" data-act="chatpanel" id="bChat">${ic('chat')}<span>المحادثة</span></button><button class="cb end" data-act="leave">${ic('end')}<span>مغادرة</span></button></div></div>`;
+  <div class="rbar"><button class="cb" data-act="mic" id="bMic">${ic('mic')}<span>المايك</span></button><button class="cb" data-act="cam" id="bCam">${ic('cam')}<span>الكاميرا</span></button><button class="cb" data-act="share" id="bShare" title="الشاشة أو السبورة أو ملف">${ic('screen')}<span>عرض ومشاركة</span></button><button class="cb" data-act="devices" id="bDev">${ic('gear')}<span>الأجهزة</span></button><button class="cb act" data-act="chatpanel" id="bChat">${ic('chat')}<span>المحادثة</span></button><button class="cb end" data-act="leave">${ic('end')}<span>مغادرة</span></button></div></div>`;
   if(innerWidth<=860)$('#rBody').classList.add('nochat'),$('#bChat').classList.remove('act');
   openChannel(l.room);
   if(CLOUD)sb.from('lesson_messages').select('body,sender_id').eq('lesson_id',l.id).order('created_at').then(({data})=>{const b=$('#msgs');if(b&&data){b.innerHTML=data.map(m=>msgHtml((U(m.sender_id)||{}).name||'',m.body,m.sender_id===me.id)).join('');b.scrollTop=b.scrollHeight}});
@@ -957,7 +967,7 @@ async function onSig(m){if(!m||!RTC.lesson||m.from===RTC.peer||RTC.seen.has(m.no
     case 'ice':if(RTC.pc&&RTC.pc.remoteDescription){try{await RTC.pc.addIceCandidate(m.c)}catch(e){}}else RTC.pend.push(m.c);break;
     case 'chat':addChat(m.name,m.text,false);break;
     case 'state':{const rm=$('#rMute');if(rm)rm.hidden=m.a!==false;const ph=$('#remotePh');if(ph&&RTC.pc&&RTC.pc.connectionState==='connected')ph.hidden=m.v!==false}break;
-    case 'sharing':$('#stage').classList.toggle('sharing',!!m.on);{const b=$('#shareBadge');if(m.on&&!b)$('#stage').insertAdjacentHTML('beforeend',`<span class="sharebadge" id="shareBadge">${esc(m.name)} يشارك الشاشة</span>`);if(!m.on&&b)b.remove()}break;
+    case 'sharing':$('#stage').classList.toggle('sharing',!!m.on);{const b=$('#shareBadge');if(m.on&&!b)$('#stage').insertAdjacentHTML('beforeend',`<span class="sharebadge" id="shareBadge"></span>`);const bb=$('#shareBadge');if(bb)bb.textContent=m.name+' '+({board:'يشارك السبورة',backcam:'يعرض الكاميرا الخلفية'}[m.kind]||'يشارك الشاشة');if(!m.on&&bb)bb.remove()}break;
     case 'bye':closePC();RTC.replied=false;RTC.remoteId=null;{const v=$('#vRemote');v&&(v.srcObject=null);const ph=$('#remotePh');ph&&(ph.hidden=false)}setStat(m.name+' غادر الغرفة');break}}catch(e){console.warn(e)}}
 function addChat(n,t,mine){const l=RTC.lesson;if(!l)return;if(CLOUD&&mine)sb.from('lesson_messages').insert({lesson_id:l.id,sender_id:me.id,body:t}).then(({error})=>{if(error)toast(errMsg(error))});l.chat=l.chat||[];l.chat.push({n,t,time:Date.now()});save();const box=$('#msgs');if(box){box.insertAdjacentHTML('beforeend',msgHtml(n,t,mine));box.scrollTop=box.scrollHeight}if(!mine&&$('#rBody').classList.contains('nochat'))toast(n+': '+t,'chat')}
 async function renegotiate(){if(!RTC.pc||!RTC.remoteId)return;const o=await RTC.pc.createOffer();await RTC.pc.setLocalDescription(o);send({type:'offer',to:RTC.remoteId,sdp:{type:o.type,sdp:o.sdp}})}
@@ -968,18 +978,78 @@ const isMac=/Mac/i.test(navigator.platform||navigator.userAgent)&&!(navigator.ma
 function shareHelp(kind){const mac=`<li><span>في Mac: افتح <b>إعدادات النظام ← الخصوصية والأمان ← تسجيل الشاشة</b>، وفعّل <b>Google Chrome</b> (أو المتصفح الذي تستخدمه).</span></li><li><span>أغلق المتصفح تماماً وأعد فتحه، ثم ادخل الغرفة واضغط «مشاركة الشاشة».</span></li>`;
   const win=`<li><span>تأكد أنك تستخدم Chrome أو Edge أو Firefox بإصدار حديث على الكمبيوتر.</span></li><li><span>عند ظهور نافذة الاختيار، اختر «الشاشة بأكملها» أو «نافذة» أو «علامة تبويب» ثم اضغط «مشاركة».</span></li>`;
   modal(`<h2>مشاركة الشاشة</h2><p class="muted">${kind==='mobile'?'مشاركة الشاشة غير مدعومة من المتصفحات على الجوال والآيباد. شارك الشاشة من كمبيوتر (Windows أو Mac)، ويمكن للطالب المتابعة من جواله بشكل طبيعي.':kind==='system'?'نظام التشغيل منع المتصفح من تسجيل الشاشة. فعّل الإذن مرة واحدة:':'تعذّر بدء المشاركة. جرّب ما يلي:'}</p>${kind==='mobile'?'':`<ol class="flow" style="margin:16px 0">${isMac?mac:win}</ol>`}<button class="btn gold wide" data-act="close">فهمت</button>`)}
-async function toggleShare(){if(RTC.screen){stopShare();return}
-  if(!canShare()){shareHelp('mobile');return}
-  try{RTC.screen=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:30}},audio:false})}
-  catch(e){RTC.screen=null;const m=(e&&e.message)||'';
+async function toggleShare(){if(RTC.screen){stopShare();return}shareMenu()}
+const isTouch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1;
+function shareMenu(){const items=[canShare()?['screen','screen','مشاركة الشاشة','اعرض شاشتك أو نافذة أو تبويباً من المتصفح']:null,['board','pen','السبورة','اكتب وارسم بإصبعك أو القلم، ويظهر للطالب مباشرة'],['file','file','صورة أو ملف PDF','اعرض صفحات ملف أو صورة واكتب فوقها'],isTouch?['backcam','cam','الكاميرا الخلفية','اعرض كتاباً أو ورقة أمامك']:null].filter(Boolean);
+  modal(`<h2>ماذا تريد أن تعرض؟</h2>${canShare()?'<p class="muted">اختر طريقة العرض المناسبة لدرسك.</p>':'<p class="muted">متصفحات الجوال والتابلت لا تسمح بنقل الشاشة كاملة، لذلك اختر إحدى طرق العرض التالية، وتعمل على أي جهاز.</p>'}<div class="shmenu">${items.map(([k,i,t,d])=>`<button data-act="share-${k}">${ic(i)}<b>${t}</b><small>${d}</small></button>`).join('')}</div><input type="file" id="shFile" accept="image/*,application/pdf" hidden>`)}
+async function shareScreen(){if(!canShare()){shareHelp('mobile');return}let st;
+  try{st=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:30}},audio:false})}
+  catch(e){const m=(e&&e.message)||'';
     if(e&&e.name==='NotAllowedError'&&/system/i.test(m))return shareHelp('system');
     if(e&&e.name==='NotAllowedError')return toast('أُلغيت مشاركة الشاشة.','screen');
     if(e&&(e.name==='NotReadableError'||e.name==='AbortError'))return shareHelp(isMac?'system':'other');
     return shareHelp('other')}
-  const tr=RTC.screen.getVideoTracks()[0];if(tr&&'contentHint' in tr)tr.contentHint='detail';
-  replaceVideo(tr);$('#vLocal').srcObject=RTC.screen;$('#localPh').hidden=true;$('#pip').classList.add('scr');tr.onended=stopShare;$('#bShare').classList.add('act');send({type:'sharing',on:true});sendState();
-  if(!RTC.pc)toast('بدأت المشاركة، وستظهر للطرف الآخر فور دخوله الغرفة.','screen')}
-function stopShare(){if(!RTC.screen)return;RTC.screen.getTracks().forEach(t=>t.stop());RTC.screen=null;const cam=RTC.local&&RTC.local.getVideoTracks()[0];replaceVideo(cam||null);const v=$('#vLocal');if(v){v.srcObject=RTC.local||null;$('#localPh').hidden=!!RTC.local;$('#pip').classList.remove('scr')}$('#bShare')&&$('#bShare').classList.remove('act');send({type:'sharing',on:false})}
+  startShareStream(st,'screen')}
+function startShareStream(st,kind){RTC.screen=st;RTC.shareKind=kind;const tr=st.getVideoTracks()[0];if(tr&&'contentHint' in tr)tr.contentHint=kind==='backcam'?'motion':'detail';
+  replaceVideo(tr);if(kind!=='board'){$('#vLocal').srcObject=st;$('#localPh').hidden=true;$('#pip').classList.toggle('scr',kind==='screen')}
+  tr.onended=stopShare;$('#bShare').classList.add('act');send({type:'sharing',on:true,kind});sendState();
+  if(!RTC.pc)toast('بدأ العرض، وسيظهر للطرف الآخر فور دخوله الغرفة.','screen')}
+async function shareBackCam(){let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(x){toast('تعذّر تشغيل الكاميرا الخلفية.');return}}
+  startShareStream(st,'backcam')}
+
+/* ---------- السبورة ---------- */
+const BOARD={on:false,cv:null,ctx:null,color:'#0b1730',size:5,erase:false,hist:[],pdf:null,page:1,pages:0,bg:null,ro:null};
+const BCOLORS=['#0b1730','#c0392b','#1f6fd1','#1e8e5a','#c9a45c'];
+function openBoard(){if(BOARD.on)return;const stage=$('#stage');
+  stage.insertAdjacentHTML('beforeend',`<div class="board" id="board"><div class="bwrap" id="bWrap"><canvas id="bCv" width="1280" height="720"></canvas></div>
+  <div class="btools" id="bTools">${BCOLORS.map((c,i)=>`<button class="bsw ${i?'':'on'}" data-act="b-color" data-c="${c}" style="--c:${c}" aria-label="لون"></button>`).join('')}
+  <span class="bsep"></span><button class="bt" data-act="b-size" data-s="3" aria-label="خط رفيع"><i style="width:6px;height:6px"></i></button><button class="bt on" data-act="b-size" data-s="5" aria-label="خط متوسط"><i style="width:10px;height:10px"></i></button><button class="bt" data-act="b-size" data-s="10" aria-label="خط عريض"><i style="width:15px;height:15px"></i></button>
+  <span class="bsep"></span><button class="bt" data-act="b-erase" aria-label="ممحاة">${ic('eraser')}</button><button class="bt" data-act="b-undo" aria-label="تراجع">${ic('undo')}</button><button class="bt" data-act="b-clear" aria-label="مسح الكل">${ic('trash')}</button><button class="bt" data-act="b-file" aria-label="صورة أو PDF">${ic('file')}</button>
+  <span class="bpg" id="bPg" hidden><button class="bt" data-act="b-prev" aria-label="الصفحة السابقة">${ic('chevR')}</button><b id="bPgN"></b><button class="bt" data-act="b-next" aria-label="الصفحة التالية">${ic('chevL')}</button></span>
+  <button class="bt bx" data-act="b-close" aria-label="إنهاء العرض">${ic('x')}<span>إنهاء</span></button></div>
+  <input type="file" id="bFile" accept="image/*,application/pdf" hidden></div>`);
+  const cv=$('#bCv'),ctx=cv.getContext('2d');BOARD.cv=cv;BOARD.ctx=ctx;BOARD.hist=[];BOARD.bg=null;BOARD.pdf=null;BOARD.erase=false;BOARD.color=BCOLORS[0];BOARD.size=5;
+  boardBase();fitBoard();BOARD.ro=new ResizeObserver(fitBoard);BOARD.ro.observe($('#bWrap'));
+  let drawing=false,last=null;const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*1280,(e.clientY-r.top)/r.height*720]};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);pushHist();drawing=true;last=pt(e);dot(last,e)});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=pt(e);ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=BOARD.erase?'#fff':BOARD.color;ctx.lineWidth=(BOARD.erase?BOARD.size*5:BOARD.size)*(e.pressure&&e.pointerType==='pen'?0.5+e.pressure:1);ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p});
+  const end=()=>{drawing=false};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  function dot(p){ctx.fillStyle=BOARD.erase?'#fff':BOARD.color;ctx.beginPath();ctx.arc(p[0],p[1],(BOARD.erase?BOARD.size*5:BOARD.size)/2,0,7);ctx.fill()}
+  stage.classList.add('boarding');BOARD.on=true;
+  const st=cv.captureStream?cv.captureStream(15):null;if(!st){toast('هذا المتصفح لا يدعم بث السبورة.');closeBoard();return}
+  startShareStream(st,'board');
+  // بعض المتصفحات لا ترسل إطارات للوحة الثابتة؛ نجدّدها كل ثانية
+  BOARD.tick=setInterval(()=>{if(BOARD.on){const d=ctx.getImageData(0,0,1,1);ctx.putImageData(d,0,0)}},1000)}
+function fitBoard(){const w=$('#bWrap');if(!w||!BOARD.cv)return;const W=w.clientWidth,H=w.clientHeight;let cw=W,ch=W*9/16;if(ch>H){ch=H;cw=H*16/9}BOARD.cv.style.width=cw+'px';BOARD.cv.style.height=ch+'px'}
+function boardBase(){const ctx=BOARD.ctx;ctx.fillStyle='#fff';ctx.fillRect(0,0,1280,720);if(BOARD.bg){const b=BOARD.bg,k=Math.min(1280/b.width,720/b.height),w=b.width*k,h=b.height*k;ctx.drawImage(b,(1280-w)/2,(720-h)/2,w,h)}}
+function pushHist(){try{BOARD.hist.push(BOARD.ctx.getImageData(0,0,1280,720));if(BOARD.hist.length>25)BOARD.hist.shift()}catch(e){}}
+function closeBoard(){if(!BOARD.on)return;BOARD.on=false;clearInterval(BOARD.tick);if(BOARD.ro)BOARD.ro.disconnect();const b=$('#board');b&&b.remove();const st=$('#stage');st&&st.classList.remove('boarding');BOARD.cv=BOARD.ctx=null;BOARD.hist=[]}
+async function loadPdfLib(){if(window.pdfjsLib)return window.pdfjsLib;await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib}
+async function boardFile(file){if(!file)return;if(!BOARD.on)openBoard();if(!BOARD.on)return;
+  try{if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){toast('جارٍ فتح الملف…','file');const lib=await loadPdfLib();BOARD.pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise;BOARD.pages=BOARD.pdf.numPages;await boardPage(1)}
+    else{const img=await createImageBitmap(file);BOARD.pdf=null;BOARD.bg=img;pushHist();boardBase();$('#bPg').hidden=true}}
+  catch(e){toast('تعذّر فتح الملف: '+(e.message||e))}}
+async function boardPage(n){if(!BOARD.pdf)return;n=Math.max(1,Math.min(BOARD.pages,n));BOARD.page=n;const pg=await BOARD.pdf.getPage(n);const v0=pg.getViewport({scale:1}),k=Math.min(2560/v0.width,1440/v0.height),vp=pg.getViewport({scale:k});
+  const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;BOARD.bg=c;BOARD.hist=[];boardBase();
+  $('#bPg').hidden=BOARD.pages<2;$('#bPgN').textContent=n+' / '+BOARD.pages}
+function boardAct(a,el){switch(a){
+  case 'b-color':BOARD.color=el.dataset.c;BOARD.erase=false;$$('.bsw').forEach(x=>x.classList.toggle('on',x===el));$('[data-act=b-erase]').classList.remove('on');return true;
+  case 'b-size':BOARD.size=+el.dataset.s;$$('[data-act=b-size]').forEach(x=>x.classList.toggle('on',x===el));return true;
+  case 'b-erase':BOARD.erase=!BOARD.erase;el.classList.toggle('on',BOARD.erase);return true;
+  case 'b-undo':{const h=BOARD.hist.pop();if(h)BOARD.ctx.putImageData(h,0,0);return true}
+  case 'b-clear':pushHist();boardBase();return true;
+  case 'b-file':$('#bFile').click();return true;
+  case 'b-prev':boardPage(BOARD.page-1);return true;
+  case 'b-next':boardPage(BOARD.page+1);return true;
+  case 'b-close':stopShare();return true;
+  case 'share-screen':closeModal();shareScreen();return true;
+  case 'share-board':closeModal();openBoard();return true;
+  case 'share-file':$('#shFile').click();return true;
+  case 'share-backcam':closeModal();shareBackCam();return true}
+  return false}
+document.addEventListener('change',e=>{if((e.target.id==='shFile'||e.target.id==='bFile')&&e.target.files[0]){const f=e.target.files[0];e.target.value='';if(e.target.id==='shFile')closeModal();boardFile(f)}});
+function stopShare(){if(!RTC.screen)return;const kind=RTC.shareKind;RTC.screen.getTracks().forEach(t=>t.stop());RTC.screen=null;RTC.shareKind=null;if(kind==='board')closeBoard();if(kind==='backcam'){const vt=RTC.local&&RTC.local.getVideoTracks()[0];if(vt&&vt.readyState==='ended'&&RTC.lesson)setTimeout(()=>startMedia(RTC.lesson),200)}const cam=RTC.local&&RTC.local.getVideoTracks()[0];replaceVideo(cam||null);const v=$('#vLocal');if(v){v.srcObject=RTC.local||null;$('#localPh').hidden=!!RTC.local;$('#pip').classList.remove('scr')}$('#bShare')&&$('#bShare').classList.remove('act');send({type:'sharing',on:false})}
 
 /* ---------- الكاميرا والمايكروفون ---------- */
 const MEDIA_ERR={NotAllowedError:'<b>رُفض إذن الكاميرا والمايكروفون.</b> اضغط رمز القفل بجانب عنوان الموقع، واختر «السماح» للكاميرا والمايكروفون، ثم اضغط «إعادة المحاولة».',NotFoundError:'<b>لم يُعثر على كاميرا أو مايكروفون</b> متصل بهذا الجهاز. وصّل جهازاً ثم اضغط «إعادة المحاولة».',NotReadableError:'<b>الكاميرا أو المايكروفون مستخدَمان في برنامج آخر</b> (Zoom أو Teams أو متصفح آخر مفتوح على الدرس). أغلقه ثم اضغط «إعادة المحاولة»، أو اختر جهازاً آخر.',OverconstrainedError:'<b>الجهاز المختار غير متاح.</b> اختر جهازاً آخر من «اختيار الأجهزة».',SecurityError:'<b>المتصفح يمنع الوصول للكاميرا في هذه الصفحة.</b> افتح الموقع مباشرة في Chrome أو Safari.',NotSupportedError:'<b>المتصفح لا يسمح بالكاميرا هنا.</b> افتح الموقع بعنوان https مباشرة في Chrome أو Safari، وليس داخل تطبيق آخر.',AbortError:'<b>تعذّر تشغيل الكاميرا.</b> أعد المحاولة، وإن تكرر فأعد تشغيل المتصفح.'};
@@ -1016,7 +1086,7 @@ async function devicesModal(){let list=[];try{list=await navigator.mediaDevices.
 async function applyDevices(){MEDIA_PREF.video=$('#dCam').value||null;MEDIA_PREF.audio=$('#dMic').value||null;
   try{const {st,partial}=await getMedia();await attachLocal(st);showMediaNote(null,partial);closeModal();toast('تم تغيير الأجهزة.','check')}catch(e){$('#dErr').innerHTML=MEDIA_ERR[e.name]||esc(e.message)}}
 function toggleTrack_old(kind,btn){if(!RTC.local){toast('لا يوجد وصول إلى '+(kind==='audio'?'المايكروفون':'الكاميرا')+' في هذه البيئة.');return}const tr=kind==='audio'?RTC.local.getAudioTracks()[0]:RTC.local.getVideoTracks()[0];if(!tr)return;tr.enabled=!tr.enabled;btn.classList.toggle('off',!tr.enabled);if(kind==='video'&&!RTC.screen)$('#localPh').hidden=tr.enabled}
-function leaveRoom(fromRoute){if(!RTC.lesson)return;try{send({type:'bye'})}catch(e){}if(CLOUD&&RTC.rt){const ch=RTC.rt;setTimeout(()=>sb.removeChannel(ch),300);RTC.rt=null}stopShare();closePC();if(RTC.local){RTC.local.getTracks().forEach(t=>t.stop());RTC.local=null}try{RTC.bc&&RTC.bc.close()}catch(e){}RTC.bc=null;window.removeEventListener('storage',onSigStorage);RTC.lesson=null;SS.set('tashkeel-room',null);$('#v-room').innerHTML='';if(!fromRoute)location.hash=me?me.role:''}
+function leaveRoom(fromRoute){if(!RTC.lesson)return;closeBoard();try{send({type:'bye'})}catch(e){}if(CLOUD&&RTC.rt){const ch=RTC.rt;setTimeout(()=>sb.removeChannel(ch),300);RTC.rt=null}stopShare();closePC();if(RTC.local){RTC.local.getTracks().forEach(t=>t.stop());RTC.local=null}try{RTC.bc&&RTC.bc.close()}catch(e){}RTC.bc=null;window.removeEventListener('storage',onSigStorage);RTC.lesson=null;SS.set('tashkeel-room',null);$('#v-room').innerHTML='';if(!fromRoute)location.hash=me?me.role:''}
 window.addEventListener('beforeunload',()=>{if(RTC.lesson)try{send({type:'bye'})}catch(e){}});
 
 /* ---------- cloud mode (Supabase) ---------- */
@@ -1168,7 +1238,7 @@ async function saveTeacher(f){const id=f.dataset.id,btn=$('#tSave'),err=$('#tErr
 document.addEventListener('change',async e=>{if(e.target.id!=='tPhotoIn'||!e.target.files[0])return;try{tPhoto=await shrinkImage(e.target.files[0]);$('#tPrev').innerHTML=`<img src="${tPhoto.dataUrl}" alt="">`}catch(x){toast(x.message)}});
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el){if(e.target.id==='modal')closeModal();return}const a=el.dataset.act;if(a==='t-new'){teacherModal(null);return}if(a==='t-edit'){teacherModal(el.dataset.id);return}if(a==='copy-cred'){navigator.clipboard.writeText(el.dataset.text).then(()=>toast('نُسخت البيانات.','check')).catch(()=>toast('تعذّر النسخ؛ انسخها يدوياً.'));return}if(cloudAct(a,el))return;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el){if(e.target.id==='modal')closeModal();return}const a=el.dataset.act;if(a.startsWith('b-')||a.startsWith('share-')){if(boardAct(a,el))return}if(a==='t-new'){teacherModal(null);return}if(a==='t-edit'){teacherModal(el.dataset.id);return}if(a==='copy-cred'){navigator.clipboard.writeText(el.dataset.text).then(()=>toast('نُسخت البيانات.','check')).catch(()=>toast('تعذّر النسخ؛ انسخها يدوياً.'));return}if(cloudAct(a,el))return;
   switch(a){
   case 'home':e.preventDefault();location.hash='';window.scrollTo(0,0);break;
   case 'menu':$('#hnav').classList.toggle('open');break;
