@@ -1,0 +1,28 @@
+# إعداد Supabase CLI للتطوير المحلي: supabase start ثم supabase db reset
+project_id = "tashkeel"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["https://*.github.io"]
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[functions.dispatch-notifications]
+verify_jwt = true
