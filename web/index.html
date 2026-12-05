@@ -606,6 +606,7 @@ a{color:inherit}
 .stage:fullscreen,.stage:-webkit-full-screen{margin:0;border-radius:0;background:#000}.stage:fullscreen .pip,.stage:fullscreen #rTag{display:none}
 .stage.sharing .tag#rTag{display:none}.stage.sharing .pip{width:min(150px,28%)}
 @media(max-height:520px) and (orientation:landscape){.rtop{padding:6px 14px;gap:10px}.rtop .lg{font-size:20px}.rinfo small{display:none}.rinfo b{font-size:14px}.rstat{padding:3px 10px;font-size:12px}.stage{margin:6px 10px}.rbar{padding:6px;gap:6px}.cb{min-width:48px;padding:7px}.cb span{display:none}.rchat{margin:6px}}
+.playnote{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;z-index:6;display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:14px;border:0;background:var(--gold);color:var(--navy);font-weight:700;font-size:15px;cursor:pointer}.playnote svg{width:22px;height:22px}
 .cb.na{opacity:.45}.cb.end{background:#b0463c;min-width:96px}.cb.end:hover{background:#c4544a}
 @media(max-width:860px){.rbody{grid-template-columns:minmax(0,1fr)}.rchat{position:absolute;inset:70px 0 90px;margin:10px;background:#0b1730;z-index:5}.rbody:not(.nochat) .stage{visibility:hidden}.rbody{position:relative}.cb{min-width:58px}}
 </style>
@@ -971,27 +972,46 @@ function startRoom(l){RTC.lesson=l;RTC.replied=false;RTC.remoteId=null;const oth
   if(innerWidth<=860)$('#rBody').classList.add('nochat'),$('#bChat').classList.remove('act');
   openChannel(l.room);
   if(CLOUD)sb.from('lesson_messages').select('body,sender_id').eq('lesson_id',l.id).order('created_at').then(({data})=>{const b=$('#msgs');if(b&&data){b.innerHTML=data.map(m=>msgHtml((U(m.sender_id)||{}).name||'',m.body,m.sender_id===me.id)).join('');b.scrollTop=b.scrollHeight}});
-  (async()=>{await startMedia(l);send({type:'hello'})})()}
+  (async()=>{await Promise.all([startMedia(l),loadIce()]);send({type:'hello'})})()}
 const msgHtml=(n,t,mine)=>`<div class="msg ${mine?'mine':''}"><small>${esc(n)}</small>${esc(t)}</div>`;
 function openChannel(room){if(CLOUD){RTC.ready=false;RTC.q=[];RTC.rt=sb.channel('room-'+room,{config:{broadcast:{self:false}}});RTC.rt.on('broadcast',{event:'sig'},({payload})=>onSig(payload)).subscribe(st=>{if(st==='SUBSCRIBED'){RTC.ready=true;RTC.q.splice(0).forEach(m=>RTC.rt.send({type:'broadcast',event:'sig',payload:m}))}});return}
   try{RTC.bc=new BroadcastChannel('tashkeel-room-'+room);RTC.bc.onmessage=e=>onSig(e.data)}catch(e){RTC.bc=null}RTC.lsKey='tashkeel-sig-'+room;window.addEventListener('storage',onSigStorage)}
 function onSigStorage(e){if(e.key===RTC.lsKey&&e.newValue){try{onSig(JSON.parse(e.newValue))}catch(x){}}}
 function send(m){m.from=RTC.peer;m.name=me.name;m.nonce=uid()+uid();if(CLOUD){if(!RTC.rt)return;if(RTC.ready)RTC.rt.send({type:'broadcast',event:'sig',payload:m});else RTC.q.push(m);return}try{RTC.bc&&RTC.bc.postMessage(m)}catch(e){}LS.set(RTC.lsKey,m)}
 function setStat(t,ok){const s=$('#rStat');if(s){s.textContent=t;s.classList.toggle('ok',!!ok)}}
-function newPC(){closePC();const pc=new RTCPeerConnection({iceServers:CFG.iceServers||[{urls:'stun:stun.l.google.com:19302'}]});RTC.pc=pc;RTC.pend=[];
+const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
+let ICE_CACHE=null;
+async function loadIce(){if(ICE_CACHE&&ICE_CACHE.t>Date.now()-30*60e3)return ICE_CACHE.v;let v=STUN.slice();
+  try{if(CFG.turnCredentialsUrl){const r=await fetch(CFG.turnCredentialsUrl,{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)v=STUN.concat(j)}}
+    else if(CLOUD&&sb){const {data}=await sb.functions.invoke('turn-credentials',{body:{}});if(data&&Array.isArray(data.iceServers)&&data.iceServers.length)v=STUN.concat(data.iceServers)}}catch(e){console.warn('TURN',e)}
+  if(CFG.iceServers)v=v.concat(CFG.iceServers);ICE_CACHE={t:Date.now(),v};RTC.hasTurn=v.some(x=>[].concat(x.urls).some(u=>/^turns?:/.test(u)));return v}
+function netNote(show){const st=$('#stage');if(!st)return;let n=$('#netNote');if(!show){n&&n.remove();return}if(n)return;
+  st.insertAdjacentHTML('beforeend',`<div class="mnote" id="netNote"><b>تعذّر وصل الجهازين.</b> ${RTC.hasTurn?'الاتصال بطيء أو متقطع، جارٍ إعادة المحاولة.':'غالباً لأن الجهازين على شبكتين مختلفتين (مثل بيانات الجوال وشبكة Wi-Fi)، وتحتاج المنصة خادم وسيط (TURN) لوصلهما. جرّب مؤقتاً أن يكون الجهازان على نفس شبكة Wi-Fi.'}<div style="margin-top:10px"><button class="btn gold sm" data-act="net-retry">إعادة الاتصال</button></div></div>`)}
+function reconnect(){netNote(false);RTC.fails=0;RTC.replied=false;closePC();setStat('جارٍ إعادة الاتصال…');send({type:'hello'})}
+function watchConnect(){clearTimeout(RTC.connT);RTC.connT=setTimeout(()=>{if(!RTC.pc||RTC.pc.connectionState!=='connected'){setStat('تعذّر الاتصال');netNote(true)}},20000)}
+function newPC(){closePC();const pc=new RTCPeerConnection({iceServers:(ICE_CACHE&&ICE_CACHE.v)||STUN});RTC.pc=pc;RTC.pend=[];watchConnect();
   if(RTC.local){RTC.local.getTracks().forEach(t=>pc.addTrack(t,RTC.local));if(RTC.screen){const s=pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s)s.replaceTrack(RTC.screen.getVideoTracks()[0]);else pc.addTrack(RTC.screen.getVideoTracks()[0],RTC.screen)}}
   else if(RTC.screen){pc.addTransceiver('audio',{direction:'recvonly'});pc.addTrack(RTC.screen.getVideoTracks()[0],RTC.screen)}
   else{pc.addTransceiver('audio',{direction:'recvonly'});pc.addTransceiver('video',{direction:'recvonly'})}
   pc.onicecandidate=e=>{if(e.candidate)send({type:'ice',to:RTC.remoteId,c:e.candidate.toJSON()})};
-  pc.ontrack=e=>{ensureFs();const v=$('#vRemote');const st=e.streams[0]||new MediaStream([e.track]);if(v&&v.srcObject!==st)v.srcObject=st;const ph=$('#remotePh');ph&&(ph.hidden=true);setStat('متصل',true)};
-  pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){setStat('متصل',true);sendState()}if(s==='failed'||s==='disconnected'){setStat('انقطع الاتصال، جارٍ إعادة المحاولة…');RTC.replied=false;send({type:'hello'})}};
+  pc.ontrack=e=>{ensureFs();const v=$('#vRemote');const st=e.streams[0]||new MediaStream([e.track]);if(v&&v.srcObject!==st){v.srcObject=st;const pl=v.play();if(pl&&pl.catch)pl.catch(()=>playNote(true))}};
+  pc.onconnectionstatechange=()=>{if(RTC.pc!==pc)return;const s=pc.connectionState;
+    if(s==='connecting')setStat('جارٍ الاتصال…');
+    if(s==='connected'){clearTimeout(RTC.connT);clearTimeout(RTC.discT);RTC.fails=0;netNote(false);setStat('متصل',true);const ph=$('#remotePh');ph&&(ph.hidden=true);sendState()}
+    if(s==='disconnected'){setStat('الاتصال ضعيف…');clearTimeout(RTC.discT);RTC.discT=setTimeout(()=>{if(RTC.pc===pc&&pc.connectionState!=='connected')iceFail(pc)},6000)}
+    if(s==='failed')iceFail(pc)};
   return pc}
 function closePC(){if(RTC.pc){try{RTC.pc.close()}catch(e){}RTC.pc=null}}
+function iceFail(pc){RTC.fails=(RTC.fails||0)+1;setStat('انقطع الاتصال، جارٍ إعادة المحاولة…');
+  if(RTC.fails<=2&&RTC.remoteId&&RTC.peer>RTC.remoteId&&pc.restartIce){try{pc.restartIce();pc.createOffer({iceRestart:true}).then(o=>pc.setLocalDescription(o).then(()=>send({type:'offer',to:RTC.remoteId,sdp:{type:o.type,sdp:o.sdp}})))}catch(e){}watchConnect();return}
+  if(RTC.fails<=2){RTC.replied=false;send({type:'hello'});watchConnect();return}
+  setStat('تعذّر الاتصال');netNote(true)}
+function playNote(show){const st=$('#stage');let n=$('#playNote');if(!show){n&&n.remove();return}if(n||!st)return;st.insertAdjacentHTML('beforeend',`<button class="playnote" id="playNote" data-act="play-remote">${ic('cam')}<span>اضغط لتشغيل صوت وصورة الطرف الآخر</span></button>`)}
 async function makeOffer(to){RTC.remoteId=to;const pc=newPC();const o=await pc.createOffer();await pc.setLocalDescription(o);send({type:'offer',to,sdp:{type:o.type,sdp:o.sdp}})}
 async function flushIce(){const p=RTC.pend;RTC.pend=[];for(const c of p){try{await RTC.pc.addIceCandidate(c)}catch(e){}}}
 async function onSig(m){if(!m||!RTC.lesson||m.from===RTC.peer||RTC.seen.has(m.nonce))return;RTC.seen.add(m.nonce);if(m.to&&m.to!==RTC.peer)return;
   try{switch(m.type){
-    case 'hello':setStat(m.name+' في الغرفة، جارٍ الاتصال…');if(RTC.peer>m.from)await makeOffer(m.from);else if(!RTC.replied){RTC.replied=true;send({type:'hello'})}break;
+    case 'hello':setStat(m.name+' في الغرفة، جارٍ الاتصال…');watchConnect();if(RTC.peer>m.from)await makeOffer(m.from);else if(!RTC.replied){RTC.replied=true;send({type:'hello'})}break;
     case 'offer':{const reuse=RTC.pc&&RTC.remoteId===m.from&&RTC.pc.signalingState==='stable'&&RTC.pc.connectionState!=='failed';RTC.remoteId=m.from;const pc=reuse?RTC.pc:newPC();await pc.setRemoteDescription(m.sdp);const a=await pc.createAnswer();await pc.setLocalDescription(a);send({type:'answer',to:m.from,sdp:{type:a.type,sdp:a.sdp}});flushIce();break}
     case 'answer':if(RTC.pc&&RTC.pc.signalingState==='have-local-offer'){await RTC.pc.setRemoteDescription(m.sdp);flushIce()}break;
     case 'ice':if(RTC.pc&&RTC.pc.remoteDescription){try{await RTC.pc.addIceCandidate(m.c)}catch(e){}}else RTC.pend.push(m.c);break;
@@ -1123,7 +1143,7 @@ async function devicesModal(){let list=[];try{list=await navigator.mediaDevices.
 async function applyDevices(){MEDIA_PREF.video=$('#dCam').value||null;MEDIA_PREF.audio=$('#dMic').value||null;
   try{const {st,partial}=await getMedia();await attachLocal(st);showMediaNote(null,partial);closeModal();toast('تم تغيير الأجهزة.','check')}catch(e){$('#dErr').innerHTML=MEDIA_ERR[e.name]||esc(e.message)}}
 function toggleTrack_old(kind,btn){if(!RTC.local){toast('لا يوجد وصول إلى '+(kind==='audio'?'المايكروفون':'الكاميرا')+' في هذه البيئة.');return}const tr=kind==='audio'?RTC.local.getAudioTracks()[0]:RTC.local.getVideoTracks()[0];if(!tr)return;tr.enabled=!tr.enabled;btn.classList.toggle('off',!tr.enabled);if(kind==='video'&&!RTC.screen)$('#localPh').hidden=tr.enabled}
-function leaveRoom(fromRoute){if(!RTC.lesson)return;closeBoard();setTimeout(checkUpdate,800);try{send({type:'bye'})}catch(e){}if(CLOUD&&RTC.rt){const ch=RTC.rt;setTimeout(()=>sb.removeChannel(ch),300);RTC.rt=null}stopShare();closePC();if(RTC.local){RTC.local.getTracks().forEach(t=>t.stop());RTC.local=null}try{RTC.bc&&RTC.bc.close()}catch(e){}RTC.bc=null;window.removeEventListener('storage',onSigStorage);RTC.lesson=null;SS.set('tashkeel-room',null);$('#v-room').innerHTML='';if(!fromRoute)location.hash=me?me.role:''}
+function leaveRoom(fromRoute){if(!RTC.lesson)return;closeBoard();clearTimeout(RTC.connT);clearTimeout(RTC.discT);setTimeout(checkUpdate,800);try{send({type:'bye'})}catch(e){}if(CLOUD&&RTC.rt){const ch=RTC.rt;setTimeout(()=>sb.removeChannel(ch),300);RTC.rt=null}stopShare();closePC();if(RTC.local){RTC.local.getTracks().forEach(t=>t.stop());RTC.local=null}try{RTC.bc&&RTC.bc.close()}catch(e){}RTC.bc=null;window.removeEventListener('storage',onSigStorage);RTC.lesson=null;SS.set('tashkeel-room',null);$('#v-room').innerHTML='';if(!fromRoute)location.hash=me?me.role:''}
 window.addEventListener('beforeunload',()=>{if(RTC.lesson)try{send({type:'bye'})}catch(e){}});
 
 /* ---------- cloud mode (Supabase) ---------- */
@@ -1182,7 +1202,7 @@ function cloudSubmit(f){if(!CLOUD)return false;
   return false}
 
 /* ---------- التحديث التلقائي ---------- */
-const APP_VER='2026.12.05-13';
+const APP_VER='2026.12.05-14';
 async function checkUpdate(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;try{const v=(await fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')).trim();
   if(v&&v!==APP_VER){if(RTC.lesson){if(!window.__updNote){window.__updNote=1;toast('يتوفر تحديث للتطبيق، وسيُطبّق بعد انتهاء الدرس.')}return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
@@ -1316,6 +1336,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'reset-data':modal(`<h2>إعادة تعيين البيانات؟</h2><p class="muted">ستُحذف كل الحجوزات والتعديلات التي أجريتها في هذا المتصفح، وتعود البيانات التجريبية الأصلية.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn navy" data-act="do-reset">إعادة التعيين</button><button class="btn ghost" data-act="close">تراجع</button></div>`);break;
   case 'do-reset':S=seed();ensureDemo();me=U(me.id);save();closeModal();renderApp();toast('عادت البيانات التجريبية.','check');break;
   case 'fs':toggleFs();break;
+  case 'net-retry':reconnect();break;
+  case 'play-remote':{const v=$('#vRemote');if(v)v.play().then(()=>playNote(false)).catch(()=>{});break}
   case 'fit':{const st=$('#stage');if(st&&!st.classList.contains('sharing')){st.classList.toggle('fitcover');toast(st.classList.contains('fitcover')?'ملء الإطار':'عرض الصورة كاملة')}}break;
   case 'media-retry':if(RTC.lesson)startMedia(RTC.lesson);break;
   case 'devices':devicesModal();break;
