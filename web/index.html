@@ -496,7 +496,8 @@ a{color:inherit}
 .ni.unread{border-color:var(--gold2);background:#fffaf0}
 .ni .ico{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#e5ebf7;color:#2a4380}
 .ni .ico svg{width:18px;height:18px}
-.ni.remind .ico,.ni.day .ico{background:#f6ecd6;color:#8a6420}.ni.pay .ico{background:#dff0e8;color:#22704f}
+@media(max-width:600px){.ni{flex-wrap:wrap}.ni>.btn{flex-basis:100%;margin-inline-start:52px}}
+.ni.t-remind .ico,.ni.t-day .ico{background:#f6ecd6;color:#8a6420}.ni.t-pay .ico{background:#dff0e8;color:#22704f}.ni.t-cancel .ico{background:#f8e3e0;color:#a6372d}
 .ni p{margin:0}.ni small{color:var(--muted);font-size:12.5px}
 .ni .chs{display:inline-flex;gap:4px;margin-inline-start:6px}
 .ni .chs span{font-size:11px;padding:1px 7px;border-radius:8px;background:#eee8da;color:#5d5440}
@@ -651,7 +652,7 @@ a{color:inherit}
 #modal{padding-top:calc(var(--sat) + 16px);padding-bottom:calc(var(--sab) + 16px)}
 #toasts{bottom:calc(var(--sab) + 20px)}
 .main{padding-bottom:calc(var(--sab) + clamp(20px,3vw,40px))}
-@media(max-width:860px){.side{padding-top:calc(var(--sat) + 10px)!important;top:0;z-index:30}}
+@media(max-width:860px){#v-app{grid-template-rows:auto 1fr;align-content:start}.side{padding-top:calc(var(--sat) + 10px)!important;top:0;z-index:30;align-self:start}}
 @media(max-height:520px) and (orientation:landscape){.rtop{padding-top:calc(var(--sat) + 6px)!important}.rbar{padding-bottom:calc(var(--sab) + 6px)!important}}
 </style>
 <script>
@@ -841,7 +842,7 @@ function nextCard(l,side){
   return `<div class="next"><div><small>${st==='live'?'<i class="dot"></i>الدرس جارٍ الآن':'درسك القادم'}</small><h2>${fD.format(l.start)}<br><span>${fT.format(l.start)}</span></h2><div class="who">${av(o.name,colorOf(o))}<div><b>${esc(o.name)}</b><small>${side==='s'?esc(o.spec):esc((o.country||'')+' · '+(o.level||''))}</small></div></div></div><div class="nx-r"><div class="cdw"><small>${st==='live'?'متبقٍ على نهاية الدرس':'يبدأ بعد'}</small><b data-cd="${target}">${cd(target)}</b></div><button class="btn gold big" data-act="join" data-id="${l.id}" data-join="${l.id}" ${canJoin(l)?'':'disabled'}>${ic('cam')} دخول غرفة الدرس</button><small>تُفتح الغرفة قبل الموعد بـ15 دقيقة · ${roomLink(l)}</small></div></div>`}
 
 function notifList(list,empty){if(!list.length)return `<p class="empty">${empty}</p>`;
-  return `<div class="nlist">${list.map(n=>{const l=n.lessonId&&S.lessons.find(x=>x.id===n.lessonId);const ico={remind:'clock',day:'cal',confirm:'check',pay:'card',cancel:'list'}[n.type]||'bell';return `<div class="ni ${n.type} ${n.read?'':'unread'}"><span class="ico">${ic(ico)}</span><div><p>${esc(n.text)}</p><small>${rel(n.time)}<span class="chs">${(n.ch||[]).map(c=>`<span>${esc(c)}</span>`).join('')}</span></small></div>${l&&canJoin(l)?`<button class="btn gold sm" data-act="join" data-id="${l.id}">دخول الغرفة</button>`:''}</div>`}).join('')}</div>`}
+  return `<div class="nlist">${list.map(n=>{const l=n.lessonId&&S.lessons.find(x=>x.id===n.lessonId);const ico={remind:'clock',day:'cal',confirm:'check',pay:'card',cancel:'list'}[n.type]||'bell';return `<div class="ni t-${esc(n.type)} ${n.read?'':'unread'}"><span class="ico">${ic(ico)}</span><div><p>${esc(n.text)}</p><small>${rel(n.time)}<span class="chs">${(n.ch||[]).map(c=>`<span>${esc(c)}</span>`).join('')}</span></small></div>${l&&canJoin(l)?`<button class="btn gold sm" data-act="join" data-id="${l.id}">دخول الغرفة</button>`:''}</div>`}).join('')}</div>`}
 
 /* ---------- student ---------- */
 P.student.home=()=>{const mine=myLessons(me.id),up=upcoming(mine),done=mine.filter(l=>lstatus(l)==='done').length,pk=PKGS.find(p=>p.id===me.pkg);
@@ -1180,7 +1181,7 @@ function cloudSubmit(f){if(!CLOUD)return false;
   return false}
 
 /* ---------- التحديث التلقائي ---------- */
-const APP_VER='2026.12.05-11';
+const APP_VER='2026.12.05-12';
 async function checkUpdate(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;try{const v=(await fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')).trim();
   if(v&&v!==APP_VER){if(RTC.lesson){if(!window.__updNote){window.__updNote=1;toast('يتوفر تحديث للتطبيق، وسيُطبّق بعد انتهاء الدرس.')}return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
