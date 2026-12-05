@@ -2,7 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1730">
+<meta name="description" content="تعلّم العربية مع معلمين من أهلها، درساً فردياً في موعدك">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تشكيل">
 <title>تشكيل · تعلّم العربية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -51,13 +60,13 @@ a{color:inherit}
 .hact{display:flex;gap:10px}
 .hact .ghost{color:var(--ivory);border-color:rgba(247,243,234,.3)}
 .mbtn{display:none;background:none;border:0;color:var(--ivory);width:44px;height:44px;cursor:pointer}
-@media(max-width:900px){.hnav{display:none;position:absolute;top:100%;inset-inline:0;flex-direction:column;background:var(--navy);padding:12px max(5vw,16px) 20px}.hnav.open{display:flex}.mbtn{display:block;margin-inline-start:auto}.hact .ghost{display:none}}
+@media(max-width:900px){.hdr{gap:10px}.hnav{display:none;position:absolute;top:100%;inset-inline:0;flex-direction:column;background:var(--navy);padding:12px max(5vw,16px) 20px}.hnav.open{display:flex}.mbtn{display:block;margin-inline-start:auto}.hact [data-act=install]{display:none}.hact{gap:6px}.hact .btn{padding:0 12px}}
 </style>
 <header class="hdr" id="hdr">
   <a class="logo" href="#" data-act="home" aria-label="تشكيل"><span class="lg"><span class="lg-d" aria-hidden="true">تَشْكِيل</span><span class="lg-b">تشكيل</span></span></a>
-  <nav class="hnav" id="hnav"><a href="#how">كيف تعمل</a><a href="#lesson">غرفة الدرس</a><a href="#teachers">المعلمون</a><a href="#pricing">الباقات</a></nav>
+  <nav class="hnav" id="hnav"><a href="#how">كيف تعمل</a><a href="#lesson">غرفة الدرس</a><a href="#teachers">المعلمون</a><a href="#pricing">الباقات</a><a href="#" data-act="install" data-install hidden>تثبيت التطبيق</a></nav>
   <button class="mbtn" data-act="menu" aria-label="القائمة"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <div class="hact"><button class="btn ghost sm" data-act="to-login">دخول</button><button class="btn gold sm mag" data-act="to-signup">ابدأ الآن</button></div>
+  <div class="hact"><button class="btn ghost sm" data-act="install" data-install hidden>تثبيت التطبيق</button><button class="btn ghost sm" data-act="to-login">دخول</button><button class="btn gold sm mag" data-act="to-signup">ابدأ الآن</button></div>
   <span class="hprog" aria-hidden="true"></span>
 </header>
 
@@ -411,6 +420,9 @@ a{color:inherit}
 .ib{width:40px;height:40px;border-radius:10px;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}.ib:hover{background:rgba(255,255,255,.08)}.ib svg{width:20px;height:20px}
 .main{padding:clamp(20px,3vw,40px);max-width:1280px;width:100%}
 .main>*{animation:fadeUp .55s cubic-bezier(.2,.7,.2,1) both}.main>*:nth-child(2){animation-delay:.06s}.main>*:nth-child(3){animation-delay:.12s}.main>*:nth-child(4){animation-delay:.18s}.main>*:nth-child(n+5){animation-delay:.24s}
+.pushcard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fffaf0;border:1px solid var(--gold2);border-radius:16px;padding:14px 18px;margin-bottom:18px}.pushcard .ico{flex:none;width:42px;height:42px;border-radius:12px;background:var(--navy);color:var(--gold2);display:grid;place-items:center}.pushcard .ico svg{width:20px;height:20px}.pushcard p{margin:0;flex:1;min-width:220px;font-size:15px}.pc-a{display:flex;gap:8px;flex-wrap:wrap}
+.flow li span{flex:1}
+@supports(padding:env(safe-area-inset-top)){.hdr{padding-top:max(16px,env(safe-area-inset-top))}.side{padding-top:max(22px,env(safe-area-inset-top))}.rtop{padding-top:max(12px,env(safe-area-inset-top))}.rbar{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
 .kpi,.card,.tcard,.slot,.day,.pk{transition:transform .3s,box-shadow .3s,border-color .3s}.kpi:hover{transform:translateY(-3px);box-shadow:var(--sh)}
 .av>img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.av.pic{background:#e9dfc9;overflow:hidden}
 .ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:26px}
@@ -634,7 +646,7 @@ const sameDay=(a,b)=>dayStart(a)===dayStart(b);
 const monthStart=k=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()-k,1).getTime()};
 const rel=t=>{const d=t-Date.now(),a=Math.abs(d);if(a<MIN)return 'الآن';const m=Math.round(a/MIN);const s=m<60?m+' دقيقة':m<1440?Math.round(m/60)+' ساعة':Math.round(m/1440)+' يوم';return d>0?'بعد '+s:'قبل '+s};
 const cd=t=>{const s=Math.max(0,Math.floor((t-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
-const ICONS={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',card:'M3 6h18v12H3zM3 10h18M7 15h4',bell:'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',flow:'M3 5h5v14H3zM10 5h5v9h-5zM17 5h4v5h-4z',money:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',clock:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',cam:'M3 7h12v10H3zM15 10l6-3v10l-6-3',screen:'M3 4h18v12H3zM8 20h8M12 16v4',chat:'M4 5h16v11H8l-4 4z',end:'M4 15c4.5-4 11.5-4 16 0l-2.5 3-3-1.2V14a8 8 0 0 0-5 0v2.8L6.5 18z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',check:'M5 12l5 5 9-10',teach:'M3 8l9-4 9 4-9 4zM7 10v5c3 2 7 2 10 0v-5',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'};
+const ICONS={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',card:'M3 6h18v12H3zM3 10h18M7 15h4',bell:'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',flow:'M3 5h5v14H3zM10 5h5v9h-5zM17 5h4v5h-4z',money:'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',clock:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',cam:'M3 7h12v10H3zM15 10l6-3v10l-6-3',screen:'M3 4h18v12H3zM8 20h8M12 16v4',chat:'M4 5h16v11H8l-4 4z',end:'M4 15c4.5-4 11.5-4 16 0l-2.5 3-3-1.2V14a8 8 0 0 0-5 0v2.8L6.5 18z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',check:'M5 12l5 5 9-10',teach:'M3 8l9-4 9 4-9 4zM7 10v5c3 2 7 2 10 0v-5',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',download:'M12 3v12M7 10l5 5 5-5M5 21h14',share:'M12 3v12M8 7l4-4 4 4M5 12v8h14v-8',plus:'M12 5v14M5 12h14',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[n]||''}"/></svg>`;
 const LOGO=`<span class="lg"><span class="lg-d" aria-hidden="true">تَشْكِيل</span><span class="lg-b">تشكيل</span></span>`;
 const PALETTE=['#2a4380','#8a6420','#3f7d68','#7a4a8c','#a14c3f','#356c8c','#5d6b2f','#8c4466'];
@@ -695,7 +707,7 @@ function ensureDemo(){const now=Date.now();
   save()}
 function lstatus(l){if(l.status==='cancelled'||l.status==='noshow')return l.status;const now=Date.now();if(now>=l.start+l.dur*MIN)return 'done';if(now>=l.start)return 'live';return 'scheduled'}
 const canJoin=l=>{const s=lstatus(l),now=Date.now();return (s==='scheduled'||s==='live')&&now>=l.start-15*MIN};
-const roomLink=l=>'tashkeel.app/room/'+l.room;
+const roomLink=l=>'الغرفة '+l.room;
 let me=null;{const id=SS.get('tashkeel-me');if(id)me=U(id)||null}
 let tab=null;
 let BK={t:null,d:0};
@@ -707,7 +719,7 @@ function notify(to,text,type='info',ch=['منصة'],lessonId=null){S.notifs.unsh
 function tick(){if(CLOUD)return;const now=Date.now();let ch=false;
   S.lessons.forEach(l=>{if(lstatus(l)!=='scheduled')return;const t=T(l.teacherId),s=U(l.studentId);if(!t||!s)return;const left=l.start-now;
     if(!l.rDay&&sameDay(l.start,now)&&left>60*MIN){l.rDay=true;ch=true;notify(s.id,`لديك درس اليوم مع ${t.name} الساعة ${fT.format(l.start)}`,'day',['منصة','بريد'],l.id);notify(t.id,`لديك درس اليوم مع ${s.name} الساعة ${fT.format(l.start)}`,'day',['منصة','بريد'],l.id)}
-    if(!l.r60&&left<=60*MIN){l.r60=true;l.rDay=true;ch=true;const m=Math.max(1,Math.round(left/MIN));notify(s.id,`تذكير: درسك مع ${t.name} يبدأ خلال ${m} دقيقة. رابط الغرفة: ${roomLink(l)}`,'remind',['منصة','بريد','واتساب'],l.id);notify(t.id,`تذكير: درسك مع ${s.name} يبدأ خلال ${m} دقيقة. رابط الغرفة: ${roomLink(l)}`,'remind',['منصة','بريد','واتساب'],l.id)}});
+    if(!l.r60&&left<=60*MIN){l.r60=true;l.rDay=true;ch=true;const m=Math.max(1,Math.round(left/MIN));notify(s.id,`تذكير: درسك مع ${t.name} يبدأ خلال ${m} دقيقة. ${roomLink(l)}`,'remind',['منصة','بريد','واتساب'],l.id);notify(t.id,`تذكير: درسك مع ${s.name} يبدأ خلال ${m} دقيقة. ${roomLink(l)}`,'remind',['منصة','بريد','واتساب'],l.id)}});
   if(ch){save();if(view==='app'&&$('#modal').hidden)renderApp()}}
 
 /* ---------- routing ---------- */
@@ -774,7 +786,8 @@ const NAV={student:[['home','الرئيسية','home'],['book','حجز درس','
   admin:[['overview','نظرة عامة','chart'],['pipeline','مسار العملاء','flow'],['students','الطلاب','users'],['teachers','المعلمون','teach'],['lessons','الدروس','list'],['payments','المدفوعات','money'],['notifs','سجل التنبيهات','bell'],['arch','البنية التقنية','layers']]};
 function renderApp(){if(!me)return;const r=me.role,nav=NAV[r];if(!tab||!nav.some(n=>n[0]===tab))tab=nav[0][0];
   const unread=S.notifs.filter(n=>n.to===me.id&&!n.read).length;
-  $('#v-app').innerHTML=`<aside class="side"><a class="logo" href="#" data-act="home" aria-label="الصفحة الرئيسية">${LOGO}</a><nav class="snav">${nav.map(([k,l,i])=>`<button class="${tab===k?'on':''}" data-act="go-tab" data-tab="${k}" title="${l}">${ic(i)}<span>${l}</span>${k==='notifs'&&unread&&r!=='admin'?`<em>${unread}</em>`:''}</button>`).join('')}</nav><div class="me">${av(me.name,colorOf(me))}<div><b>${esc(me.name)}</b><small>${ROLE[r]}</small></div><button class="ib" data-act="logout" title="تسجيل الخروج" aria-label="تسجيل الخروج">${ic('logout')}</button></div></aside><section class="main">${P[r][tab]()}</section>`;
+  $('#v-app').innerHTML=`<aside class="side"><a class="logo" href="#" data-act="home" aria-label="الصفحة الرئيسية">${LOGO}</a><nav class="snav">${nav.map(([k,l,i])=>`<button class="${tab===k?'on':''}" data-act="go-tab" data-tab="${k}" title="${l}">${ic(i)}<span>${l}</span>${k==='notifs'&&unread&&r!=='admin'?`<em>${unread}</em>`:''}</button>`).join('')}<button data-act="install" data-install hidden title="تثبيت التطبيق">${ic('download')}<span>تثبيت التطبيق</span></button></nav><div class="me">${av(me.name,colorOf(me))}<div><b>${esc(me.name)}</b><small>${ROLE[r]}</small></div><button class="ib" data-act="logout" title="تسجيل الخروج" aria-label="تسجيل الخروج">${ic('logout')}</button></div></aside><section class="main">${P[r][tab]()}</section>`;
+  updInstall();
   if(tab==='notifs'&&r!=='admin'&&CLOUD&&S.notifs.some(n=>n.to===me.id&&!n.read))sb.rpc('mark_notifications_read').then(()=>{});
   if(tab==='notifs'&&r!=='admin'){let c=false;S.notifs.forEach(n=>{if(n.to===me.id&&!n.read){n.read=true;c=true}});if(c){save();const em=$('.snav em');em&&em.remove()}}
   if(r==='admin'&&tab==='overview')requestAnimationFrame(()=>$$('.col i').forEach(i=>i.style.height=i.dataset.h));
@@ -796,7 +809,7 @@ function notifList(list,empty){if(!list.length)return `<p class="empty">${empty}
 P.student.home=()=>{const mine=myLessons(me.id),up=upcoming(mine),done=mine.filter(l=>lstatus(l)==='done').length,pk=PKGS.find(p=>p.id===me.pkg);
   const notes=S.notifs.filter(n=>n.to===me.id).slice(0,4);
   return `<div class="ph"><div><h1>أهلاً ${esc(me.name.split(' ')[0])}</h1><p>هذا ملخص رحلتك في تعلّم العربية.</p></div><button class="btn navy" data-act="go-tab" data-tab="book">${ic('cal')} حجز درس جديد</button></div>
-  ${nextCard(up[0],'s')}
+  ${pushCard()}${nextCard(up[0],'s')}
   <div class="g4" style="margin-top:20px"><div class="kpi"><small>الدروس المتبقية</small><b>${me.credits||0}</b><small>${pk?'الباقة '+pk.name:'بلا باقة'}</small></div><div class="kpi"><small>دروس مكتملة</small><b>${done}</b><small>منذ ${fDs.format(me.joined||Date.now())}</small></div><div class="kpi"><small>المستوى الحالي</small><b>${esc(me.level||'—')}</b><div class="prog" style="margin-top:8px"><i style="width:${(LEVELS.indexOf(me.level)+1)*25}%"></i></div></div><div class="kpi"><small>دروس قادمة</small><b>${up.length}</b><small>${up[1]?'التالي '+fDs.format(up[1].start):'—'}</small></div></div>
   <div class="g2" style="margin-top:20px"><div class="card"><h3>دروسك القادمة <button class="btn ghost sm" data-act="go-tab" data-tab="lessons">عرض الكل</button></h3>${up.length?`<div class="tl">${up.slice(0,4).map(l=>{const t=T(l.teacherId);return `<div class="tli"><time>${fT.format(l.start)}</time><div class="nm">${av(t.name,t.color)}<div><b>${esc(t.name)}</b><small>${fD.format(l.start)}</small></div></div>${pill(lstatus(l))}</div>`}).join('')}</div>`:'<p class="empty">لا توجد دروس قادمة بعد.</p>'}</div><div class="card"><h3>آخر الإشعارات</h3>${notifList(notes,'لا توجد إشعارات بعد.')}</div></div>`};
 
@@ -824,14 +837,14 @@ P.student.plan=()=>{const pk=PKGS.find(p=>p.id===me.pkg),pays=S.payments.filter(
   <h3 class="sh">جدّد أو رقِّ باقتك</h3><div class="pkrow">${PKGS.map(p=>`<button class="pk ${p.id===me.pkg?'on':''}" data-act="pay" data-pkg="${p.id}"><b>${p.name}</b><span class="pr">${money(p.price)} <small>/ شهرياً</small></span><small>${p.lessons} درساً · ${p.desc}</small><span class="btn ${p.id===me.pkg?'gold':'navy'} sm" style="margin-top:8px">${p.id===me.pkg?'تجديد':'اشترك'} (دفع تجريبي)</span></button>`).join('')}</div>
   <div class="card" style="margin-top:20px"><h3>سجل المدفوعات</h3>${pays.length?`<table class="tbl stack"><thead><tr><th>التاريخ</th><th>الباقة</th><th class="num">المبلغ</th><th>الحالة</th></tr></thead><tbody>${pays.map(p=>`<tr><td>${fDs.format(p.time)}</td><td>${PKGS.find(x=>x.id===p.pkg).name}</td><td class="num">${money(p.amount)}</td><td><span class="pill done">${p.status}</span></td></tr>`).join('')}</tbody></table>`:'<p class="empty">لا توجد مدفوعات بعد.</p>'}</div>`};
 
-const notifPage=()=>`<div class="ph"><div><h1>الإشعارات</h1><p>التأكيدات والتذكيرات تصل هنا، وتُرسل في الإنتاج بالبريد وواتساب أيضاً.</p></div><button class="btn ghost sm" data-act="notif-perm">${ic('bell')} تفعيل تنبيهات المتصفح</button></div>${notifList(S.notifs.filter(n=>n.to===me.id),'لا توجد إشعارات بعد.')}`;
+const notifPage=()=>`<div class="ph"><div><h1>الإشعارات</h1><p>التأكيدات والتذكيرات تصل هنا، وتصلك إشعاراً على هاتفك بعد تفعيل الإشعارات، حتى والتطبيق مغلق.</p></div><button class="btn gold sm" data-act="notif-perm">${ic('bell')} تفعيل الإشعارات على هذا الجهاز</button></div>${notifList(S.notifs.filter(n=>n.to===me.id),'لا توجد إشعارات بعد.')}`;
 P.student.notifs=notifPage;P.teacher.notifs=notifPage;
 
 /* ---------- teacher ---------- */
 P.teacher.home=()=>{const now=Date.now(),mine=myLessons(me.id,'teacherId').filter(l=>l.status!=='cancelled'),up=upcoming(mine),today=mine.filter(l=>sameDay(l.start,now)).sort((a,b)=>a.start-b.start),t=T(me.id);
   const wk=mine.filter(l=>l.start>=dayStart(now)&&l.start<addDays(now,7)).length,studs=new Set(mine.map(l=>l.studentId)).size,mdone=mine.filter(l=>lstatus(l)==='done'&&l.start>=monthStart(0)).length;
   return `<div class="ph"><div><h1>صباح النور، ${esc(me.name)}</h1><p>${fD.format(now)} · ${today.length} ${today.length===1?'درس':'دروس'} اليوم</p></div></div>
-  ${nextCard(up[0],'t')}
+  ${pushCard()}${nextCard(up[0],'t')}
   <div class="g4" style="margin-top:20px"><div class="kpi"><small>دروس هذا الأسبوع</small><b>${wk}</b></div><div class="kpi"><small>طلابك</small><b>${studs}</b></div><div class="kpi"><small>مكتملة هذا الشهر</small><b>${mdone}</b></div><div class="kpi"><small>تقييمك</small><b>★ ${t.rating.toFixed(1)}</b></div></div>
   <div class="card" style="margin-top:20px"><h3>جدول اليوم</h3>${today.length?`<div class="tl">${today.map(l=>{const s=U(l.studentId),st=lstatus(l);return `<div class="tli"><time>${fT.format(l.start)}</time><div class="nm">${av(s.name,colorOf(s))}<div><b>${esc(s.name)}</b><small>${esc(s.country)} · ${esc(s.level)} · لغته ${esc(s.native||'')}</small></div></div><div style="display:flex;gap:8px;align-items:center">${pill(st)}${canJoin(l)?`<button class="btn gold sm" data-act="join" data-id="${l.id}">دخول</button>`:''}</div></div>`}).join('')}</div>`:'<p class="empty">لا توجد دروس اليوم.</p>'}</div>`};
 
@@ -993,7 +1006,7 @@ function leaveRoom(fromRoute){if(!RTC.lesson)return;try{send({type:'bye'})}catch
 window.addEventListener('beforeunload',()=>{if(RTC.lesson)try{send({type:'bye'})}catch(e){}});
 
 /* ---------- cloud mode (Supabase) ---------- */
-let sb=null,rtUser=null,SLOTS={},reloadT=null;
+let sb=null,rtUser=null,SLOTS={},reloadT=null,pushChecked=false;
 const CH_AR={in_app:'منصة',email:'بريد',whatsapp:'واتساب'};
 const ERR={no_credits:'رصيدك لا يكفي للحجز. اختر باقة أو ابدأ بدرس تجريبي.',slot_unavailable:'هذا الموعد لم يعد متاحاً. اختر موعداً آخر.',slot_taken:'عذراً، حُجز هذا الموعد للتو.',student_busy:'لديك درس آخر في هذا الوقت.',not_cancellable:'لا يمكن إلغاء هذا الدرس.',too_early:'تُفتح الغرفة قبل الموعد بـ15 دقيقة.',ended:'انتهى وقت هذا الدرس.',not_active:'هذا الدرس غير نشط.',trial_used:'استخدمت الدرس التجريبي من قبل.',demo_payments_disabled:'الدفع التجريبي متوقف؛ يتم الدفع عبر بوابة الدفع.',forbidden:'لا تملك صلاحية هذا الإجراء.',not_student:'هذا الإجراء للطلاب فقط.',not_teacher:'هذا الإجراء للمعلمين فقط.'};
 const errMsg=e=>{const m=(e&&e.message)||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];return 'حدث خطأ: '+m};
@@ -1017,7 +1030,7 @@ async function cloudLoad(uid){
   me=U(uid)||null;SLOTS={};
   if(!me)return;
   if(me.role==='admin'){const notes=await qd(sb.from('crm_notes').select('*').order('created_at',{ascending:false}).limit(2000));notes.forEach(n=>{const u=U(n.student_id),a=U(n.author_id);if(u)u.notes.push({t:n.body,time:Date.parse(n.created_at),by:a?a.name:'—'})})}
-  SS.set('tashkeel-me',me.id);if(!rtUser)startRealtime();
+  SS.set('tashkeel-me',me.id);if(!rtUser)startRealtime();if(!pushChecked){pushChecked=true;enablePush(true).catch(()=>{})}
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz&&me.tz!==tz){me.tz=tz;sb.from('profiles').update({timezone:tz}).eq('id',me.id).then(()=>{})}}
 const reload=()=>{clearTimeout(reloadT);reloadT=setTimeout(async()=>{if(!me)return;try{await cloudLoad(me.id);if(view==='app'&&$('#modal').hidden)renderApp()}catch(e){console.warn(e)}},500)};
 function startRealtime(){stopRealtime();const f={event:'INSERT',schema:'public',table:'notifications'};if(me.role!=='admin')f.filter='user_id=eq.'+me.id;
@@ -1028,7 +1041,7 @@ const rpc=async(fn,args)=>{const {data,error}=await sb.rpc(fn,args);if(error)thr
 function cloudAct(a,el){if(!CLOUD)return false;const run=f=>f().catch(e=>toast(errMsg(e)));
   switch(a){
   case 'demo':run(()=>signIn({s1:'emily@demo.com',t1:'noura@tashkeel.app',admin:'admin@tashkeel.app'}[el.dataset.who],CFG.demoPassword||'Tashkeel@2026'));return true;
-  case 'logout':run(async()=>{stopRealtime();await sb.auth.signOut();me=null;SS.set('tashkeel-me',null);location.hash=''});return true;
+  case 'logout':run(async()=>{stopRealtime();await dropPushRow();await sb.auth.signOut();me=null;SS.set('tashkeel-me',null);location.hash=''});return true;
   case 'confirm-book':run(async()=>{el.disabled=true;try{await rpc('book_lesson',{p_teacher:BK.t,p_start:new Date(+el.dataset.t).toISOString()})}finally{el.disabled=false}closeModal();await cloudLoad(me.id);tab='lessons';renderApp();toast('تم تأكيد الحجز، ووصل التنبيه للمعلم.','check')});return true;
   case 'do-cancel':run(async()=>{const refunded=await rpc('cancel_lesson',{p_lesson:el.dataset.id});closeModal();await cloudLoad(me.id);renderApp();toast(refunded?'أُلغي الدرس وأُعيد إلى الرصيد.':'أُلغي الدرس.','check')});return true;
   case 'pay':run(async()=>{await rpc('demo_purchase',{p_package:el.dataset.pkg});closeModal();await cloudLoad(me.id);tab='book';if(pendingTeacher){BK.t=pendingTeacher;pendingTeacher=null}renderApp()});return true;
@@ -1046,6 +1059,53 @@ function cloudSubmit(f){if(!CLOUD)return false;
       await cloudLoad(data.user.id);login(me);setTimeout(()=>pkgModal(pendingPkg),150)}catch(e){$('#sErr').textContent=/registered|exists/i.test(e.message||'')?'هذا البريد مسجل مسبقاً. سجّل الدخول بدلاً من ذلك.':errMsg(e)}finally{btn.disabled=false}})();return true}
   if(f.id==='fNote'){const id=f.dataset.id,t=$('#noteIn').value.trim();if(t)sb.from('crm_notes').insert({student_id:id,author_id:me.id,body:t}).then(async({error})=>{if(error)return toast(errMsg(error));await cloudLoad(me.id);stuDrawer(id)});return true}
   return false}
+
+/* ---------- تطبيق قابل للتثبيت + إشعارات الهاتف ---------- */
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let installEvt=null,swReg=null;
+const canInstall=()=>!isStandalone()&&(!!installEvt||isIOS);
+function updInstall(){$$('[data-install]').forEach(b=>b.hidden=!canInstall())}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;updInstall()});
+window.addEventListener('appinstalled',()=>{installEvt=null;updInstall();toast('تم تثبيت تطبيق تشكيل على جهازك.','check')});
+function iosModal(forPush){modal(`<h2>${forPush?'لتصلك الإشعارات على iPhone':'ثبّت تطبيق تشكيل على iPhone'}</h2><p class="muted">${forPush?'يسمح iPhone بإشعارات المواقع بعد إضافتها إلى الشاشة الرئيسية فقط (iOS 16.4 أو أحدث).':'ثلاث خطوات، ويظهر التطبيق بأيقونته على شاشتك الرئيسية.'}</p>
+  <ol class="flow" style="margin:18px 0">
+   <li><span>افتح الموقع في <b>Safari</b>.</span></li>
+   <li><span>اضغط زر <b>المشاركة</b> ${ic('share').replace('<svg','<svg style="width:18px;height:18px;vertical-align:-3px"')} أسفل الشاشة.</span></li>
+   <li><span>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة».</span></li>
+   ${forPush?'<li><span>افتح تشكيل من أيقونته، وسجّل الدخول، ثم اضغط «تفعيل الإشعارات».</span></li>':''}
+  </ol><button class="btn gold wide" data-act="close">فهمت</button>`)}
+async function doInstall(){if(installEvt){installEvt.prompt();const c=await installEvt.userChoice.catch(()=>null);installEvt=null;updInstall();if(c&&c.outcome==='accepted')toast('جارٍ تثبيت التطبيق…','check');return}
+  if(isIOS)return iosModal(false);
+  modal('<h2>تثبيت التطبيق</h2><p class="muted">من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><button class="btn gold wide" data-act="close">حسناً</button>')}
+if('serviceWorker' in navigator&&window.self===window.top&&(location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(e=>console.warn('SW',e));
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='open'){try{const h=new URL(e.data.url).hash;if(h&&location.hash!==h)location.hash=h;else route()}catch(x){}}})}
+const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&window.self===window.top;
+const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const pushState=()=>!CLOUD?'demo':(isIOS&&!isStandalone())?'ios':!pushSupported()?'unsupported':Notification.permission;
+function pushCard(){const st=pushState();if(st==='granted'||st==='unsupported'||st==='demo')return '';
+  const msg=st==='demo'?'إشعارات الهاتف تعمل في النسخة المنشورة المتصلة بقاعدة البيانات.':st==='ios'?'أضف تشكيل إلى الشاشة الرئيسية في iPhone لتصلك تذكيرات الدروس إشعاراً على هاتفك.':st==='denied'?'الإشعارات مرفوضة في هذا المتصفح. فعّلها من إعدادات الموقع (رمز القفل بجانب العنوان) لتصلك تذكيرات الدروس.':'فعّل الإشعارات لتصلك تذكيرات الدروس ورابط الغرفة على هاتفك، حتى والتطبيق مغلق.';
+  return `<div class="pushcard"><span class="ico">${ic('bell')}</span><p>${msg}</p><div class="pc-a">${st==='default'?'<button class="btn gold sm" data-act="notif-perm">تفعيل الإشعارات</button>':''}${st==='ios'?'<button class="btn gold sm" data-act="install">طريقة الإضافة</button>':''}${st!=='ios'&&canInstall()?'<button class="btn ghost sm" data-act="install">تثبيت التطبيق</button>':''}</div></div>`}
+async function enablePush(silent){
+  const st=pushState();
+  if(st==='demo'){if(!silent)toast('إشعارات الهاتف تعمل في النسخة المنشورة المتصلة بقاعدة البيانات.');return false}
+  if(st==='ios'){if(!silent)iosModal(true);return false}
+  if(st==='unsupported'){if(!silent)toast('هذا المتصفح لا يدعم إشعارات الهاتف. استخدم Chrome على Android أو Safari على iPhone بعد إضافة التطبيق للشاشة الرئيسية.');return false}
+  if(!CFG.vapidPublicKey){if(!silent)toast('مفتاح الإشعارات غير مضبوط في config.js.');return false}
+  let perm=Notification.permission;
+  if(perm==='default'){if(silent)return false;perm=await Notification.requestPermission()}
+  if(perm!=='granted'){if(!silent){toast('لم يُسمح بالإشعارات. يمكنك تفعيلها لاحقاً من إعدادات الموقع.');if(view==='app')renderApp()}return false}
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapidPublicKey)});
+  const j=sub.toJSON();
+  await sb.from('push_subscriptions').delete().eq('endpoint',j.endpoint).neq('user_id',me.id);
+  const {error}=await sb.from('push_subscriptions').upsert({user_id:me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:navigator.userAgent.slice(0,200)},{onConflict:'endpoint'});
+  if(error)throw error;
+  if(!silent){toast('تم تفعيل الإشعارات على هذا الجهاز.','check');if(view==='app')renderApp()}
+  return true}
+async function dropPushRow(){try{if(!pushSupported())return;const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint)}catch(e){}}
 
 /* ---------- إدارة المعلمين ---------- */
 const TCOLORS=['#b08a3e','#2f5aa8','#7a4a8c','#2f7a60','#a14c3f','#356c8c','#5d6b2f','#8c4466'];
@@ -1121,7 +1181,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'trial':me.credits=(me.credits||0)+1;me.stage='trial';notify(me.id,'أُضيف درس تجريبي مجاني إلى رصيدك. اختر معلمك وموعدك.','pay',['منصة','بريد']);save();closeModal();tab='book';if(pendingTeacher){BK.t=pendingTeacher;pendingTeacher=null}renderApp();break;
   case 'join':{const l=S.lessons.find(x=>x.id===el.dataset.id);if(!l||!canJoin(l)){toast('تُفتح الغرفة قبل الموعد بـ15 دقيقة.');break}SS.set('tashkeel-room',l.id);location.hash='room';break}
   case 'toggle-slot':{const t=T(me.id),d=+el.dataset.d,h=+el.dataset.h;t.avail[d]=t.avail[d]||[];const i=t.avail[d].indexOf(h);i>-1?t.avail[d].splice(i,1):t.avail[d].push(h);const on=i===-1;el.classList.toggle('on',on);el.setAttribute('aria-pressed',on);save();$('#avCount').textContent=Object.values(t.avail).reduce((a,b)=>a+b.length,0)+' ساعة أسبوعياً';break}
-  case 'notif-perm':try{if(!('Notification' in window))throw 0;Notification.requestPermission().then(p=>toast(p==='granted'?'تم تفعيل تنبيهات المتصفح.':'لم يُسمح بالتنبيهات. ستبقى التنبيهات داخل المنصة.')).catch(()=>toast('هذه البيئة لا تدعم تنبيهات المتصفح.'))}catch(x){toast('هذه البيئة لا تدعم تنبيهات المتصفح.')}break;
+  case 'notif-perm':enablePush(false).catch(e=>toast(errMsg(e)));break;
+  case 'install':e.preventDefault();$('#hnav').classList.remove('open');doInstall();break;
   case 'stu-open':stuDrawer(el.dataset.id);break;
   case 'add-credits':{const u=U(el.dataset.id);u.credits=(u.credits||0)+1;(u.notes=u.notes||[]).unshift({t:'أُضيف درس تعويضي إلى الرصيد',time:Date.now(),by:me.name});notify(u.id,'أضافت الإدارة درساً تعويضياً إلى رصيدك.','pay',['منصة','بريد']);save();stuDrawer(u.id);break}
   case 't-toggle':{const t=T(el.dataset.id);t.active=!t.active;save();renderApp();break}
@@ -1162,7 +1223,7 @@ setInterval(()=>{$$('[data-cd]').forEach(el=>el.textContent=cd(+el.dataset.cd));
 setInterval(tick,15000);
 
 /* ---------- boot ---------- */
-(async()=>{if(CLOUD){try{await initCloud()}catch(e){console.error(e);toast('تعذّر الاتصال بقاعدة البيانات: '+(e.message||e))}}else ensureDemo();renderLanding();route();onScroll();if(!CLOUD)setTimeout(tick,1500)})();
+(async()=>{if(CLOUD){try{await initCloud()}catch(e){console.error(e);toast('تعذّر الاتصال بقاعدة البيانات: '+(e.message||e))}}else ensureDemo();renderLanding();updInstall();route();onScroll();if(!CLOUD)setTimeout(tick,1500)})();
 }
 </script>
 </body>

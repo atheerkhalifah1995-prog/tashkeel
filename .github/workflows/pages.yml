@@ -16,14 +16,6 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
-      - name: إنشاء config.js من متغيرات المستودع
-        env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-        run: |
-          if [ -n "$SUPABASE_URL" ]; then   # يتجاوز web/config.js المحفوظ في المستودع
-            printf 'window.TASHKEEL_CONFIG={supabaseUrl:"%s",supabaseAnonKey:"%s",demoLogins:false};\n' "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > web/config.js
-          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }
