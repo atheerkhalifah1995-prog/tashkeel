@@ -718,7 +718,8 @@ function ensureDemo(){const now=Date.now();
 function lstatus(l){if(l.status==='cancelled'||l.status==='noshow')return l.status;const now=Date.now();if(now>=l.start+l.dur*MIN)return 'done';if(now>=l.start)return 'live';return 'scheduled'}
 const canJoin=l=>{const s=lstatus(l),now=Date.now();return (s==='scheduled'||s==='live')&&now>=l.start-15*MIN};
 const roomLink=l=>'الغرفة '+l.room;
-let me=null;{const id=SS.get('tashkeel-me');if(id)me=U(id)||null}
+const setMe=id=>{SS.set('tashkeel-me',id);if(id==null){try{localStorage.removeItem('tashkeel-me-keep')}catch(e){}}else LS.set('tashkeel-me-keep',id)};
+let me=null;{const id=SS.get('tashkeel-me')||(CLOUD?null:LS.get('tashkeel-me-keep'));if(id)me=U(id)||null}
 let tab=null;
 let BK={t:null,d:0};
 
@@ -734,7 +735,8 @@ function tick(){if(CLOUD)return;const now=Date.now();let ch=false;
 
 /* ---------- routing ---------- */
 let view='home';
-function show(v){view=v;$('#v-home').hidden=v!=='home';$('#hdr').hidden=v!=='home';$('#v-app').hidden=v!=='app';$('#v-room').hidden=v!=='room';document.body.style.overflow=v==='room'?'hidden':''}
+function syncHeader(){const b=$('.hact [data-act=to-login]'),g=$('.hact [data-act=to-signup]');if(!b)return;b.textContent=me?'بوابتي':'دخول';if(g)g.hidden=!!me}
+function show(v){view=v;if(v==='home')syncHeader();$('#v-home').hidden=v!=='home';$('#hdr').hidden=v!=='home';$('#v-app').hidden=v!=='app';$('#v-room').hidden=v!=='room';document.body.style.overflow=v==='room'?'hidden':''}
 function route(){const h=location.hash.slice(1);const v=['student','teacher','admin','room'].includes(h)?h:'home';
   if(v!=='room'&&RTC.lesson)leaveRoom(true);
   if(v==='home'){show('home');return}
@@ -788,7 +790,7 @@ function openLogin(){modal(`<h2>مرحباً بعودتك</h2><p class="muted">�
 function openSignup(){modal(`<h2>أنشئ حسابك</h2><p class="muted">دقيقة واحدة وتصبح جاهزاً لحجز أول درس.</p><form id="fSignup" style="margin-top:18px"><div class="fld"><label for="sN">الاسم الكامل</label><input class="inp" id="sN" required autocomplete="name"></div><div class="fld"><label for="sE">البريد الإلكتروني</label><input class="inp" id="sE" type="email" required dir="ltr" autocomplete="email"></div><div class="frow"><div class="fld"><label for="sC">الدولة</label><input class="inp" id="sC" required placeholder="مثال: ألمانيا"></div><div class="fld"><label for="sL">لغتك الأم</label><input class="inp" id="sL" required placeholder="Deutsch"></div></div><div class="frow"><div class="fld"><label for="sV">مستواك في العربية</label><select class="inp" id="sV">${LEVELS.map(l=>`<option>${l}</option>`).join('')}</select></div><div class="fld"><label for="sP">كلمة المرور</label><input class="inp" id="sP" type="password" minlength="6" required dir="ltr" autocomplete="new-password"></div></div><p class="err" id="sErr"></p><button class="btn gold wide">إنشاء الحساب والمتابعة</button></form><p class="sw">لديك حساب؟ <button data-act="to-login">تسجيل الدخول</button></p>`)}
 function pkgModal(pre){const canTrial=me.stage==='lead'&&!S.lessons.some(l=>l.studentId===me.id);
   modal(`<h2>اختر باقتك</h2><p class="muted">الدفع هنا تجريبي للعرض؛ لا تُطلب أي بيانات بطاقة. في الإنتاج يُربط ببوابة دفع (مُيسّر أو Tap أو Stripe).</p><div class="pkrow" style="margin:20px 0">${PKGS.map(p=>`<button class="pk ${p.id===pre?'on':''}" data-act="pay" data-pkg="${p.id}"><b>${p.name}</b><span class="pr">${money(p.price)} <small>/ شهرياً</small></span><small>${p.lessons} درساً · ${p.desc}</small><span class="btn ${p.id===pre||(!pre&&p.best)?'gold':'navy'} sm" style="margin-top:8px">إتمام الدفع التجريبي</span></button>`).join('')}</div>${canTrial?'<button class="btn ghost wide" data-act="trial">أو ابدأ بدرس تجريبي مجاني</button>':''}`,'wide')}
-function login(u){me=u;SS.set('tashkeel-me',u.id);closeModal();tab=null;location.hash===('#'+u.role)?route():(location.hash=u.role)}
+function login(u){me=u;setMe(u.id);closeModal();tab=null;location.hash===('#'+u.role)?route():(location.hash=u.role)}
 
 /* ---------- app shell ---------- */
 const NAV={student:[['home','الرئيسية','home'],['book','حجز درس','cal'],['lessons','دروسي','list'],['plan','باقتي','card'],['notifs','الإشعارات','bell']],
@@ -1099,7 +1101,7 @@ const qd=p=>p.then(r=>{if(r.error)throw r.error;return r.data||[]});
 async function initCloud(){await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
   sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
   const {data:{session}}=await sb.auth.getSession();
-  if(session)await cloudLoad(session.user.id);else{await loadTeachers();me=null;SS.set('tashkeel-me',null)}
+  if(session){try{await cloudLoad(session.user.id)}catch(e){console.warn(e);await loadTeachers()}}else{await loadTeachers();me=null;setMe(null)}
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){stopRealtime();me=null}})}
 async function loadTeachers(){const [ts,av]=await Promise.all([qd(sb.rpc('list_teachers')),qd(sb.from('availability').select('teacher_id,dow,hour'))]);
   S.teachers=ts.map(t=>({id:t.id,name:t.full_name,spec:t.specialty,langs:t.languages||'',bio:t.bio||'',rating:+t.rating,color:t.color,photo:t.photo_key,photoUrl:t.photo_url,active:t.active,tz:t.timezone,avail:{}}));
@@ -1114,7 +1116,7 @@ async function cloudLoad(uid){
   me=U(uid)||null;SLOTS={};
   if(!me)return;
   if(me.role==='admin'){const notes=await qd(sb.from('crm_notes').select('*').order('created_at',{ascending:false}).limit(2000));notes.forEach(n=>{const u=U(n.student_id),a=U(n.author_id);if(u)u.notes.push({t:n.body,time:Date.parse(n.created_at),by:a?a.name:'—'})})}
-  SS.set('tashkeel-me',me.id);if(!rtUser)startRealtime();if(!pushChecked){pushChecked=true;enablePush(true).catch(()=>{})}
+  setMe(me.id);if(!rtUser)startRealtime();if(!pushChecked){pushChecked=true;enablePush(true).catch(()=>{})}
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz&&me.tz!==tz){me.tz=tz;sb.from('profiles').update({timezone:tz}).eq('id',me.id).then(()=>{})}}
 const reload=()=>{clearTimeout(reloadT);reloadT=setTimeout(async()=>{if(!me)return;try{await cloudLoad(me.id);if(view==='app'&&$('#modal').hidden)renderApp()}catch(e){console.warn(e)}},500)};
 function startRealtime(){stopRealtime();const f={event:'INSERT',schema:'public',table:'notifications'};if(me.role!=='admin')f.filter='user_id=eq.'+me.id;
@@ -1125,7 +1127,7 @@ const rpc=async(fn,args)=>{const {data,error}=await sb.rpc(fn,args);if(error)thr
 function cloudAct(a,el){if(!CLOUD)return false;const run=f=>f().catch(e=>toast(errMsg(e)));
   switch(a){
   case 'demo':run(()=>signIn({s1:'emily@demo.com',t1:'noura@tashkeel.app',admin:'admin@tashkeel.app'}[el.dataset.who],CFG.demoPassword||'Tashkeel@2026'));return true;
-  case 'logout':run(async()=>{stopRealtime();await dropPushRow();await sb.auth.signOut();me=null;SS.set('tashkeel-me',null);location.hash=''});return true;
+  case 'logout':run(async()=>{stopRealtime();await dropPushRow();await sb.auth.signOut();me=null;setMe(null);location.hash=''});return true;
   case 'confirm-book':run(async()=>{el.disabled=true;try{await rpc('book_lesson',{p_teacher:BK.t,p_start:new Date(+el.dataset.t).toISOString()})}finally{el.disabled=false}closeModal();await cloudLoad(me.id);tab='lessons';renderApp();toast('تم تأكيد الحجز، ووصل التنبيه للمعلم.','check')});return true;
   case 'do-cancel':run(async()=>{const refunded=await rpc('cancel_lesson',{p_lesson:el.dataset.id});closeModal();await cloudLoad(me.id);renderApp();toast(refunded?'أُلغي الدرس وأُعيد إلى الرصيد.':'أُلغي الدرس.','check')});return true;
   case 'pay':run(async()=>{await rpc('demo_purchase',{p_package:el.dataset.pkg});closeModal();await cloudLoad(me.id);tab='book';if(pendingTeacher){BK.t=pendingTeacher;pendingTeacher=null}renderApp()});return true;
@@ -1243,11 +1245,11 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'home':e.preventDefault();location.hash='';window.scrollTo(0,0);break;
   case 'menu':$('#hnav').classList.toggle('open');break;
   case 'close':closeModal();break;
-  case 'to-login':e.preventDefault();openLogin();break;
+  case 'to-login':e.preventDefault();if(me){location.hash=me.role;break}openLogin();break;
   case 'to-signup':pendingPkg=el.dataset.pkg||null;if(me&&me.role==='student'){closeModal();location.hash='student';tab='plan';renderApp()}else openSignup();break;
   case 'book-teacher':pendingTeacher=el.dataset.id;if(me&&me.role==='student'){BK.t=pendingTeacher;BK.d=0;tab='book';location.hash==='#student'?renderApp():(location.hash='student')}else openSignup();break;
   case 'demo':login(U(el.dataset.who));break;
-  case 'logout':me=null;SS.set('tashkeel-me',null);location.hash='';break;
+  case 'logout':me=null;setMe(null);location.hash='';break;
   case 'go-tab':tab=el.dataset.tab;renderApp();window.scrollTo(0,0);break;
   case 'tscroll':$('#trow').scrollBy({left:-(+el.dataset.dir)*310,behavior:'smooth'});break;
   case 'open-pkg':pkgModal(null);break;
@@ -1307,7 +1309,7 @@ setInterval(()=>{$$('[data-cd]').forEach(el=>el.textContent=cd(+el.dataset.cd));
 setInterval(tick,15000);
 
 /* ---------- boot ---------- */
-(async()=>{if(CLOUD){try{await initCloud()}catch(e){console.error(e);toast('تعذّر الاتصال بقاعدة البيانات: '+(e.message||e))}}else ensureDemo();renderLanding();updInstall();route();onScroll();if(!CLOUD)setTimeout(tick,1500)})();
+(async()=>{if(CLOUD){try{await initCloud()}catch(e){console.error(e);toast('تعذّر الاتصال بقاعدة البيانات: '+(e.message||e))}}else ensureDemo();renderLanding();updInstall();if(me&&!location.hash)history.replaceState(null,'',location.pathname+location.search+'#'+me.role);route();onScroll();if(!CLOUD)setTimeout(tick,1500)})();
 }
 </script>
 </body>
