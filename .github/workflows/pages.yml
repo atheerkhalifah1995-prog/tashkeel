@@ -20,7 +20,7 @@ jobs:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
         run: |
-          if [ -n "$SUPABASE_URL" ]; then
+          if [ -n "$SUPABASE_URL" ]; then   # يتجاوز web/config.js المحفوظ في المستودع
             printf 'window.TASHKEEL_CONFIG={supabaseUrl:"%s",supabaseAnonKey:"%s",demoLogins:false};\n' "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > web/config.js
           fi
       - uses: actions/configure-pages@v5

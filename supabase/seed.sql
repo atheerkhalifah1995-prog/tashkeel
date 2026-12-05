@@ -18,7 +18,7 @@ begin
                           raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
                           confirmation_token, recovery_token, email_change, email_change_token_new)
   values ('00000000-0000-0000-0000-000000000000', p_id, 'authenticated', 'authenticated', p_email,
-          crypt('Tashkeel@2026', gen_salt('bf')), now(),
+          extensions.crypt('Tashkeel@2026', extensions.gen_salt('bf')), now(),
           '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', p_name) || p_meta,
           now(), now(), '', '', '', '')
   on conflict (id) do nothing;

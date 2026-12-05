@@ -25,4 +25,4 @@ enable_signup = true
 enable_confirmations = true
 
 [functions.dispatch-notifications]
-verify_jwt = true
+verify_jwt = false

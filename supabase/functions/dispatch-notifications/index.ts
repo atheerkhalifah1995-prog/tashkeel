@@ -1,5 +1,5 @@
 // تشكيل · إرسال التنبيهات بالبريد (Resend) وواتساب (WhatsApp Cloud API)
-// تُستدعى كل دقيقة من pg_cron. المتغيرات المطلوبة (Edge Function secrets):
+// تُستدعى كل دقيقة من pg_cron (تُنشر مع verify_jwt=false وتتحقق بسرّ Vault). المتغيرات (Edge Function secrets):
 //   RESEND_API_KEY, MAIL_FROM            ← للبريد
 //   WHATSAPP_TOKEN, WHATSAPP_PHONE_ID    ← لواتساب (اختياري)
 //   WHATSAPP_TEMPLATE (افتراضي: lesson_reminder), WHATSAPP_LANG (افتراضي: ar)
@@ -35,8 +35,10 @@ function emailHtml(name: string, body: string, room?: string) {
 }
 
 Deno.serve(async (req) => {
-  const auth = req.headers.get("Authorization") ?? "";
-  if (auth !== `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`) return new Response("forbidden", { status: 403 });
+  // يُستدعى من pg_cron بسرّ محفوظ في Vault (dispatch_secret)
+  const secret = req.headers.get("x-dispatch-secret") ?? "";
+  const { data: ok } = secret ? await sb.rpc("check_dispatch_secret", { p: secret }) : { data: false };
+  if (!ok) return new Response("forbidden", { status: 403 });
 
   const report = { email: 0, whatsapp: 0, errors: [] as string[] };
 

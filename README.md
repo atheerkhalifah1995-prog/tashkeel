@@ -37,7 +37,12 @@ supabase/
 
 **التذكيرات:** يشغّل `pg_cron` كل دقيقة دالة `process_reminders`، فتُنشئ تذكير صباح يوم الدرس وتذكيراً قبل الموعد بساعة، وتغلق الدروس المنتهية (مكتمل أو لم يحضر). بعدها ترسل دالة `dispatch-notifications` البريد وواتساب.
 
-## خطوات الإطلاق
+## الحالة الحالية
+- مشروع Supabase: `tashkeel` (المرجع `wirgjwkfyqggjfqulfhv`، منطقة فرانكفورت). طُبّقت عليه كل الترحيلات والبيانات الأولية، والتذكيرات تعمل كل دقيقة.
+- `web/config.js` مضبوط على هذا المشروع. المفتاح العام آمن للنشر.
+- كلمة مرور حساب الإدارة على المشروع المنشور ليست `Tashkeel@2026`؛ سُلّمت لصاحب المشروع خارج المستودع.
+
+## خطوات الإطلاق (لمشروع جديد)
 1. **أنشئ مشروعاً على Supabase**، ثم طبّق الترحيلات بالترتيب ثم `seed.sql`، إما من SQL Editor أو بالأمر:
    ```bash
    supabase link --project-ref <REF>
@@ -51,7 +56,7 @@ supabase/
    ```
 3. **الإرسال:** انشر الدالة بالأمر `supabase functions deploy dispatch-notifications`، وأضف أسرارها:
    `RESEND_API_KEY`، `MAIL_FROM`، `APP_URL`، و`WHATSAPP_TOKEN` و`WHATSAPP_PHONE_ID` إن أردت واتساب.
-4. **المصادقة:** في Authentication → URL Configuration أضف رابط GitHub Pages في Site URL وRedirect URLs.
+4. **المصادقة:** في Authentication → URL Configuration أضف رابط GitHub Pages في Site URL وRedirect URLs. وفي Authentication → Providers → Email قرر إن كنت تريد تأكيد البريد قبل الدخول.
 5. **GitHub Pages:** فعّل Pages من Settings → Pages واختر المصدر GitHub Actions. أضف في Settings → Variables المتغيرين `SUPABASE_URL` و`SUPABASE_ANON_KEY`.
 6. **(اختياري) النشر التلقائي لقاعدة البيانات:** أضف المتغير `SUPABASE_PROJECT_REF`، والسرّين `SUPABASE_ACCESS_TOKEN` و`SUPABASE_DB_PASSWORD`.
 

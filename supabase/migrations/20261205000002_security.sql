@@ -14,11 +14,11 @@ $$;
 
 -- الدوال الموثوقة (RPC) تفعّل هذا العلَم لتعديل الرصيد والمرحلة
 create or replace function public.trusted() returns boolean
-language sql stable as $$ select coalesce(current_setting('tashkeel.trusted', true), '') = 'on' $$;
+language sql stable set search_path = public as $$ select coalesce(current_setting('tashkeel.trusted', true), '') = 'on' $$;
 
 -- يمنع المستخدم العادي من تعديل دوره أو رصيده أو مرحلته أو باقته بنفسه
 create or replace function public.protect_profile_columns() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
   if public.trusted() or public.is_admin() or auth.uid() is null then
     return new;

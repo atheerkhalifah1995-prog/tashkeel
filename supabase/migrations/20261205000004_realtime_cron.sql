@@ -12,7 +12,7 @@ end $$;
 
 -- pg_cron: التذكيرات كل دقيقة
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 
 do $$ begin
   perform cron.unschedule(jobid) from cron.job where jobname in ('tashkeel-reminders','tashkeel-dispatch');

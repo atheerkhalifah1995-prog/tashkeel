@@ -1,4 +1,3 @@
-web/config.js
 .env
 .env.*
 supabase/.temp/

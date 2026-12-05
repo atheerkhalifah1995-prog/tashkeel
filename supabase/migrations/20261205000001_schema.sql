@@ -71,13 +71,13 @@ create table if not exists public.availability (
 
 -- معرّف غرفة غير قابل للتخمين مثل: k7m-p2x-9qa
 create or replace function public.gen_room() returns text
-language sql volatile as $$
+language sql volatile set search_path = public as $$
   select string_agg(substr('abcdefghjkmnpqrstuvwxyz23456789', 1 + floor(random()*31)::int, 1), '')
   from generate_series(1,9)
 $$;
 
 create or replace function public.format_room(r text) returns text
-language sql immutable as $$ select substr(r,1,3)||'-'||substr(r,4,3)||'-'||substr(r,7,3) $$;
+language sql immutable set search_path = public as $$ select substr(r,1,3)||'-'||substr(r,4,3)||'-'||substr(r,7,3) $$;
 
 -- الدروس
 create table if not exists public.lessons (
@@ -101,6 +101,8 @@ create unique index if not exists lessons_teacher_slot on public.lessons(teacher
 create unique index if not exists lessons_student_slot on public.lessons(student_id, start_at) where status <> 'cancelled';
 create index if not exists lessons_start_idx on public.lessons(start_at);
 create index if not exists lessons_status_start_idx on public.lessons(status, start_at);
+create index if not exists lessons_student_idx on public.lessons(student_id);
+create index if not exists lessons_teacher_idx on public.lessons(teacher_id);
 
 -- محادثة غرفة الدرس
 create table if not exists public.lesson_messages (
@@ -124,6 +126,7 @@ create table if not exists public.payments (
   created_at   timestamptz not null default now()
 );
 create index if not exists payments_created_idx on public.payments(created_at desc);
+create index if not exists payments_student_idx on public.payments(student_id);
 
 -- التنبيهات (داخل المنصة + بريد + واتساب)
 create table if not exists public.notifications (

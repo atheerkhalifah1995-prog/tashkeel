@@ -12,7 +12,7 @@ revoke execute on function public.notify(uuid,text,text,text[],uuid) from public
 
 -- تنسيق موعد بالعربية بتوقيت مستخدم معيّن، مثل: الأحد 7 ديسمبر · 18:00
 create or replace function public.fmt_time(p_ts timestamptz, p_tz text) returns text
-language sql stable as $$
+language sql stable set search_path = public as $$
   select (array['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'])[extract(dow from p_ts at time zone p_tz)::int + 1]
       || ' ' || extract(day from p_ts at time zone p_tz)::int || ' '
       || (array['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'])[extract(month from p_ts at time zone p_tz)::int]
