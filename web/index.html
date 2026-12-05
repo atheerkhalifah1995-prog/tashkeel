@@ -561,6 +561,7 @@ a{color:inherit}
 .rbody.nochat{grid-template-columns:minmax(0,1fr)}.rbody.nochat .rchat{display:none}
 .stage{position:relative;margin:16px;border-radius:20px;background:radial-gradient(circle at 50% 40%,#13244a,#0a1430);overflow:hidden;min-height:0}
 .stage video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.stage video#vRemote{object-fit:contain;cursor:pointer}.stage.fitcover:not(.sharing) video#vRemote{object-fit:cover}
 .stage.sharing video#vRemote{object-fit:contain}
 .vph{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;color:rgba(247,243,234,.7)}
 .vph .av{width:110px;height:110px;font-size:40px;box-shadow:0 0 0 10px rgba(255,255,255,.04),0 0 0 22px rgba(255,255,255,.02)}
@@ -598,6 +599,7 @@ a{color:inherit}
 .fsbtn{position:absolute;bottom:14px;inset-inline-start:14px;z-index:5;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;cursor:pointer}.fsbtn svg{width:18px;height:18px}
 .stage:fullscreen,.stage:-webkit-full-screen{margin:0;border-radius:0;background:#000}.stage:fullscreen .pip,.stage:fullscreen #rTag{display:none}
 .stage.sharing .tag#rTag{display:none}.stage.sharing .pip{width:min(150px,28%)}
+@media(max-height:520px) and (orientation:landscape){.rtop{padding:6px 14px;gap:10px}.rtop .lg{font-size:20px}.rinfo small{display:none}.rinfo b{font-size:14px}.rstat{padding:3px 10px;font-size:12px}.stage{margin:6px 10px}.rbar{padding:6px;gap:6px}.cb{min-width:48px;padding:7px}.cb span{display:none}.rchat{margin:6px}}
 .cb.na{opacity:.45}.cb.end{background:#b0463c;min-width:96px}.cb.end:hover{background:#c4544a}
 @media(max-width:860px){.rbody{grid-template-columns:minmax(0,1fr)}.rchat{position:absolute;inset:70px 0 90px;margin:10px;background:#0b1730;z-index:5}.rbody:not(.nochat) .stage{visibility:hidden}.rbody{position:relative}.cb{min-width:58px}}
 </style>
@@ -938,7 +940,7 @@ P.admin.arch=()=>`<div class="ph"><div><h1>البنية التقنية</h1><p>م
 const RTC={lesson:null,pc:null,local:null,screen:null,bc:null,peer:uid(),remoteId:null,replied:false,seen:new Set(),pend:[],lsKey:null};
 function startRoom(l){RTC.lesson=l;RTC.replied=false;RTC.remoteId=null;const other=me.role==='student'?T(l.teacherId):U(l.studentId),oname=other?other.name:'المشارك';
   $('#v-room').innerHTML=`<div class="room"><div class="rtop">${LOGO}<div class="rinfo"><b>درس مع ${esc(oname)}</b><small>${fD.format(l.start)} · ${fT.format(l.start)} · الغرفة ${l.room}</small></div><span class="rtime" id="rTime"></span><span class="rstat" id="rStat">بانتظار ${esc(oname)}…</span></div>
-  <div class="rbody" id="rBody"><div class="stage" id="stage"><video id="vRemote" autoplay playsinline></video><div class="vph" id="remotePh">${av(oname,other?colorOf(other):'')}<p>بانتظار انضمام ${esc(oname)}</p><small>سيبدأ الاتصال تلقائياً فور دخوله الغرفة</small></div><span class="tag" id="rTag">${esc(oname)}</span>
+  <div class="rbody" id="rBody"><div class="stage" id="stage"><video id="vRemote" autoplay playsinline data-act="fit"></video><div class="vph" id="remotePh">${av(oname,other?colorOf(other):'')}<p>بانتظار انضمام ${esc(oname)}</p><small>سيبدأ الاتصال تلقائياً فور دخوله الغرفة</small></div><span class="tag" id="rTag">${esc(oname)}</span>
   <div class="pip" id="pip"><video id="vLocal" autoplay playsinline muted></video><div class="vph" id="localPh">${av(me.name,colorOf(me))}</div><span class="tag">أنت</span></div>
   <div class="mnote" id="mediaNote" hidden><span id="mediaMsg"></span><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold sm" data-act="media-retry">إعادة المحاولة</button><button class="btn ghost sm" style="color:var(--ivory)" data-act="devices">اختيار الأجهزة</button></div></div><span class="rmute" id="rMute" hidden>المايك مغلق عند الطرف الآخر</span></div>
   <aside class="rchat"><h3>المحادثة</h3><div class="msgs" id="msgs">${(l.chat||[]).map(m=>msgHtml(m.n,m.t,m.n===me.name)).join('')}</div><form id="fChat"><input id="chatIn" placeholder="اكتب رسالة…" autocomplete="off" aria-label="رسالة"><button class="btn gold sm" style="min-height:44px">إرسال</button></form></aside></div>
@@ -958,7 +960,7 @@ function newPC(){closePC();const pc=new RTCPeerConnection({iceServers:CFG.iceSer
   else if(RTC.screen){pc.addTransceiver('audio',{direction:'recvonly'});pc.addTrack(RTC.screen.getVideoTracks()[0],RTC.screen)}
   else{pc.addTransceiver('audio',{direction:'recvonly'});pc.addTransceiver('video',{direction:'recvonly'})}
   pc.onicecandidate=e=>{if(e.candidate)send({type:'ice',to:RTC.remoteId,c:e.candidate.toJSON()})};
-  pc.ontrack=e=>{const v=$('#vRemote');const st=e.streams[0]||new MediaStream([e.track]);if(v&&v.srcObject!==st)v.srcObject=st;const ph=$('#remotePh');ph&&(ph.hidden=true);setStat('متصل',true)};
+  pc.ontrack=e=>{ensureFs();const v=$('#vRemote');const st=e.streams[0]||new MediaStream([e.track]);if(v&&v.srcObject!==st)v.srcObject=st;const ph=$('#remotePh');ph&&(ph.hidden=true);setStat('متصل',true)};
   pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){setStat('متصل',true);sendState()}if(s==='failed'||s==='disconnected'){setStat('انقطع الاتصال، جارٍ إعادة المحاولة…');RTC.replied=false;send({type:'hello'})}};
   return pc}
 function closePC(){if(RTC.pc){try{RTC.pc.close()}catch(e){}RTC.pc=null}}
@@ -1083,8 +1085,9 @@ async function attachLocal(st){const old=RTC.local;RTC.local=st;
 function sendState(){const a=RTC.local&&RTC.local.getAudioTracks()[0],v=RTC.local&&RTC.local.getVideoTracks()[0];send({type:'state',a:!!(a&&a.enabled),v:!!((v&&v.enabled)||RTC.screen),s:RTC.screen?(RTC.shareKind||'screen'):null})}
 function setRemoteShare(kind,name){const st=$('#stage');if(!st)return;st.classList.toggle('sharing',!!kind);st.classList.remove('fitcover');let b=$('#shareBadge'),f=$('#fsBtn');
   if(kind){if(!b){st.insertAdjacentHTML('beforeend','<span class="sharebadge" id="shareBadge"></span>');b=$('#shareBadge')}b.textContent=(name||'')+' '+({board:'يشارك السبورة',backcam:'يعرض الكاميرا الخلفية'}[kind]||'يشارك الشاشة');
-    if(!f)st.insertAdjacentHTML('beforeend',`<button class="fsbtn" id="fsBtn" data-act="fs">${ic('expand')}<span>ملء الشاشة</span></button>`)}
-  else{b&&b.remove();f&&f.remove()}}
+    ensureFs()}
+  else{b&&b.remove()}}
+function ensureFs(){const st=$('#stage');if(st&&!$('#fsBtn'))st.insertAdjacentHTML('beforeend',`<button class="fsbtn" id="fsBtn" data-act="fs">${ic('expand')}<span>ملء الشاشة</span></button>`)}
 async function toggleFs(){const st=$('#stage');try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);try{screen.orientation.unlock()}catch(e){}return}
   const req=st.requestFullscreen||st.webkitRequestFullscreen;if(req){await req.call(st);try{await screen.orientation.lock('landscape')}catch(e){}}else{const v=$('#vRemote');if(v&&v.webkitEnterFullscreen)v.webkitEnterFullscreen()}}catch(e){toast('أدر الجهاز أفقياً لرؤية العرض بحجم أكبر.')}}
 function toggleTrack(kind,btn){if(!RTC.local||!(kind==='audio'?RTC.local.getAudioTracks()[0]:RTC.local.getVideoTracks()[0])){showMediaNote({name:'NotFoundError'});return}
@@ -1097,7 +1100,7 @@ async function devicesModal(){let list=[];try{list=await navigator.mediaDevices.
 async function applyDevices(){MEDIA_PREF.video=$('#dCam').value||null;MEDIA_PREF.audio=$('#dMic').value||null;
   try{const {st,partial}=await getMedia();await attachLocal(st);showMediaNote(null,partial);closeModal();toast('تم تغيير الأجهزة.','check')}catch(e){$('#dErr').innerHTML=MEDIA_ERR[e.name]||esc(e.message)}}
 function toggleTrack_old(kind,btn){if(!RTC.local){toast('لا يوجد وصول إلى '+(kind==='audio'?'المايكروفون':'الكاميرا')+' في هذه البيئة.');return}const tr=kind==='audio'?RTC.local.getAudioTracks()[0]:RTC.local.getVideoTracks()[0];if(!tr)return;tr.enabled=!tr.enabled;btn.classList.toggle('off',!tr.enabled);if(kind==='video'&&!RTC.screen)$('#localPh').hidden=tr.enabled}
-function leaveRoom(fromRoute){if(!RTC.lesson)return;closeBoard();try{send({type:'bye'})}catch(e){}if(CLOUD&&RTC.rt){const ch=RTC.rt;setTimeout(()=>sb.removeChannel(ch),300);RTC.rt=null}stopShare();closePC();if(RTC.local){RTC.local.getTracks().forEach(t=>t.stop());RTC.local=null}try{RTC.bc&&RTC.bc.close()}catch(e){}RTC.bc=null;window.removeEventListener('storage',onSigStorage);RTC.lesson=null;SS.set('tashkeel-room',null);$('#v-room').innerHTML='';if(!fromRoute)location.hash=me?me.role:''}
+function leaveRoom(fromRoute){if(!RTC.lesson)return;closeBoard();setTimeout(checkUpdate,800);try{send({type:'bye'})}catch(e){}if(CLOUD&&RTC.rt){const ch=RTC.rt;setTimeout(()=>sb.removeChannel(ch),300);RTC.rt=null}stopShare();closePC();if(RTC.local){RTC.local.getTracks().forEach(t=>t.stop());RTC.local=null}try{RTC.bc&&RTC.bc.close()}catch(e){}RTC.bc=null;window.removeEventListener('storage',onSigStorage);RTC.lesson=null;SS.set('tashkeel-room',null);$('#v-room').innerHTML='';if(!fromRoute)location.hash=me?me.role:''}
 window.addEventListener('beforeunload',()=>{if(RTC.lesson)try{send({type:'bye'})}catch(e){}});
 
 /* ---------- cloud mode (Supabase) ---------- */
@@ -1155,6 +1158,12 @@ function cloudSubmit(f){if(!CLOUD)return false;
   if(f.id==='fNote'){const id=f.dataset.id,t=$('#noteIn').value.trim();if(t)sb.from('crm_notes').insert({student_id:id,author_id:me.id,body:t}).then(async({error})=>{if(error)return toast(errMsg(error));await cloudLoad(me.id);stuDrawer(id)});return true}
   return false}
 
+/* ---------- التحديث التلقائي ---------- */
+const APP_VER='2026.12.05-9';
+async function checkUpdate(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;try{const v=(await fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')).trim();
+  if(v&&v!==APP_VER){if(RTC.lesson){if(!window.__updNote){window.__updNote=1;toast('يتوفر تحديث للتطبيق، وسيُطبّق بعد انتهاء الدرس.')}return}location.reload()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setInterval(checkUpdate,5*60e3);
 /* ---------- تطبيق قابل للتثبيت + إشعارات الهاتف ---------- */
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1284,6 +1293,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'reset-data':modal(`<h2>إعادة تعيين البيانات؟</h2><p class="muted">ستُحذف كل الحجوزات والتعديلات التي أجريتها في هذا المتصفح، وتعود البيانات التجريبية الأصلية.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn navy" data-act="do-reset">إعادة التعيين</button><button class="btn ghost" data-act="close">تراجع</button></div>`);break;
   case 'do-reset':S=seed();ensureDemo();me=U(me.id);save();closeModal();renderApp();toast('عادت البيانات التجريبية.','check');break;
   case 'fs':toggleFs();break;
+  case 'fit':{const st=$('#stage');if(st&&!st.classList.contains('sharing')){st.classList.toggle('fitcover');toast(st.classList.contains('fitcover')?'ملء الإطار':'عرض الصورة كاملة')}}break;
   case 'media-retry':if(RTC.lesson)startMedia(RTC.lesson);break;
   case 'devices':devicesModal();break;
   case 'mic':toggleTrack('audio',el);break;

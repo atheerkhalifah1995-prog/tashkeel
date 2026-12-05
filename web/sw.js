@@ -1,5 +1,5 @@
 // تشكيل · Service Worker: تشغيل التطبيق المثبّت + استقبال إشعارات الهاتف
-const CACHE = 'tashkeel-v6';
+const CACHE = 'tashkeel-v7';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', (e) => {
