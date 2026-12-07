@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
   if (!user) return new Response(JSON.stringify({ iceServers: [] }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
   let iceServers: unknown[] = [];
   try {
-    if (cache && cache.t > Date.now() - 10 * 60e3) iceServers = cache.v;
+    if (cache && cache.t > Date.now() - 2 * 60e3) iceServers = cache.v;
     else {
       const { data: cfg } = await sb.rpc("get_turn_config");
       if (cfg?.static) iceServers = JSON.parse(cfg.static);
