@@ -971,7 +971,7 @@ function clogCount(k){CLOG.n[k]=(CLOG.n[k]||0)+1}
 async function clogPair(pc){try{const st=await pc.getStats();let pair=null;const m={};st.forEach(r=>{m[r.id]=r;if(r.type==='transport'&&r.selectedCandidatePairId)pair=r.selectedCandidatePairId});
   if(!pair)st.forEach(r=>{if(r.type==='candidate-pair'&&(r.selected||r.nominated)&&r.state==='succeeded')pair=r.id});const p=m[pair];if(!p)return;const l=m[p.localCandidateId]||{},r=m[p.remoteCandidateId]||{};
   clog('pair',{local:l.candidateType,lproto:l.protocol,relay:l.relayProtocol,remote:r.candidateType,rtt:p.currentRoundTripTime})}catch(e){}}
-function startRoom(l){RTC.lesson=l;CLOG.n={};RTC.replied=false;RTC.remoteId=null;const other=me.role==='student'?T(l.teacherId):U(l.studentId),oname=other?other.name:'المشارك';
+function startRoom(l){RTC.lesson=l;CLOG.n={};RTC.j=Date.now();RTC.standby=false;RTC.remoteUid=null;RTC.remoteJ=0;RTC.replied=false;RTC.remoteId=null;const other=me.role==='student'?T(l.teacherId):U(l.studentId),oname=other?other.name:'المشارك';
   $('#v-room').innerHTML=`<div class="room"><div class="rtop">${LOGO}<div class="rinfo"><b>درس مع ${esc(oname)}</b><small>${fD.format(l.start)} · ${fT.format(l.start)} · الغرفة ${l.room}</small></div><span class="rtime" id="rTime"></span><span class="rstat" id="rStat">بانتظار ${esc(oname)}…</span></div>
   <div class="rbody" id="rBody"><div class="stage" id="stage"><video id="vRemote" autoplay playsinline data-act="fit"></video><div class="vph" id="remotePh">${av(oname,other?colorOf(other):'')}<p>بانتظار انضمام ${esc(oname)}</p><small>سيبدأ الاتصال تلقائياً فور دخوله الغرفة</small></div><span class="tag" id="rTag">${esc(oname)}</span>
   <div class="pip" id="pip"><video id="vLocal" autoplay playsinline muted></video><div class="vph" id="localPh">${av(me.name,colorOf(me))}</div><span class="tag">أنت</span></div>
@@ -988,7 +988,7 @@ const msgHtml=(n,t,mine)=>`<div class="msg ${mine?'mine':''}"><small>${esc(n)}</
 function openChannel(room){if(CLOUD){RTC.ready=false;RTC.q=[];RTC.rt=sb.channel('room-'+room,{config:{broadcast:{self:false}}});RTC.rt.on('broadcast',{event:'sig'},({payload})=>onSig(payload)).subscribe(st=>{clog('rt',{st});if(st==='SUBSCRIBED'){RTC.ready=true;RTC.q.splice(0).forEach(m=>RTC.rt.send({type:'broadcast',event:'sig',payload:m}).then(r=>{if(r!=='ok')clog('send_fail',{type:m.type,r})}))}});return}
   try{RTC.bc=new BroadcastChannel('tashkeel-room-'+room);RTC.bc.onmessage=e=>onSig(e.data)}catch(e){RTC.bc=null}RTC.lsKey='tashkeel-sig-'+room;window.addEventListener('storage',onSigStorage)}
 function onSigStorage(e){if(e.key===RTC.lsKey&&e.newValue){try{onSig(JSON.parse(e.newValue))}catch(x){}}}
-function send(m){m.from=RTC.peer;m.name=me.name;m.nonce=uid()+uid();if(CLOUD){if(!RTC.rt)return;clogCount('out_'+m.type);if(RTC.ready)RTC.rt.send({type:'broadcast',event:'sig',payload:m}).then(r=>{if(r!=='ok')clog('send_fail',{type:m.type,r})});else RTC.q.push(m);return}try{RTC.bc&&RTC.bc.postMessage(m)}catch(e){}LS.set(RTC.lsKey,m)}
+function send(m){if(RTC.standby&&m.type!=='bye')return;m.from=RTC.peer;m.name=me.name;m.uid=me.id;m.j=RTC.j;m.nonce=uid()+uid();if(CLOUD){if(!RTC.rt)return;clogCount('out_'+m.type);if(RTC.ready)RTC.rt.send({type:'broadcast',event:'sig',payload:m}).then(r=>{if(r!=='ok')clog('send_fail',{type:m.type,r})});else RTC.q.push(m);return}try{RTC.bc&&RTC.bc.postMessage(m)}catch(e){}LS.set(RTC.lsKey,m)}
 function setStat(t,ok){const s=$('#rStat');if(s){s.textContent=t;s.classList.toggle('ok',!!ok)}}
 const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
 let ICE_CACHE=null;
@@ -998,6 +998,10 @@ async function loadIce(){if(ICE_CACHE&&ICE_CACHE.t>Date.now()-30*60e3)return ICE
   if(CFG.iceServers)v=v.concat(CFG.iceServers);ICE_CACHE={t:Date.now(),v};RTC.hasTurn=v.some(x=>[].concat(x.urls).some(u=>/^turns?:/.test(u)));return v}
 function netNote(show){const st=$('#stage');if(!st)return;let n=$('#netNote');if(!show){n&&n.remove();return}if(n)return;
   st.insertAdjacentHTML('beforeend',`<div class="mnote" id="netNote"><b>تعذّر وصل الجهازين.</b> ${RTC.hasTurn?'الاتصال بطيء أو متقطع، جارٍ إعادة المحاولة.':'غالباً لأن الجهازين على شبكتين مختلفتين (مثل بيانات الجوال وشبكة Wi-Fi)، وتحتاج المنصة خادم وسيط (TURN) لوصلهما. جرّب مؤقتاً أن يكون الجهازان على نفس شبكة Wi-Fi.'}<div style="margin-top:10px"><button class="btn gold sm" data-act="net-retry">إعادة الاتصال</button></div></div>`)}
+function standDown(){clog('standby',{});RTC.standby=true;clearTimeout(RTC.connT);clearTimeout(RTC.discT);closePC();RTC.remoteId=null;netNote(false);
+  const v=$('#vRemote');v&&(v.srcObject=null);setStat('الدرس مفتوح على جهاز آخر');const st=$('#stage');if(!st||$('#dupNote'))return;
+  st.insertAdjacentHTML('beforeend',`<div class="mnote" id="dupNote"><b>فُتح هذا الدرس بنفس الحساب على جهاز آخر.</b> الغرفة لشخصين فقط، لذلك انتقل الاتصال إلى الجهاز الأحدث.<div style="margin-top:10px"><button class="btn gold sm" data-act="dup-here">متابعة الدرس على هذا الجهاز</button></div></div>`)}
+function takeOver(){const n=$('#dupNote');n&&n.remove();RTC.standby=false;RTC.j=Date.now();RTC.replied=false;RTC.remoteId=null;setStat('جارٍ الاتصال…');clog('takeover',{});send({type:'hello'});watchConnect()}
 function reconnect(){netNote(false);RTC.fails=0;RTC.replied=false;closePC();setStat('جارٍ إعادة الاتصال…');send({type:'hello'})}
 function watchConnect(){clearTimeout(RTC.connT);RTC.connT=setTimeout(()=>{if(!RTC.pc||RTC.pc.connectionState!=='connected'){clog('timeout',{pc:!!RTC.pc,st:RTC.pc&&RTC.pc.connectionState,ice:RTC.pc&&RTC.pc.iceConnectionState,sig:RTC.pc&&RTC.pc.signalingState,counts:CLOG.n});setStat('تعذّر الاتصال');netNote(true)}},20000)}
 function newPC(){closePC();const pc=new RTCPeerConnection({iceServers:(ICE_CACHE&&ICE_CACHE.v)||STUN});RTC.pc=pc;RTC.pend=[];watchConnect();
@@ -1023,7 +1027,13 @@ function iceFail(pc){RTC.fails=(RTC.fails||0)+1;clog('fail',{n:RTC.fails,counts:
 function playNote(show){const st=$('#stage');let n=$('#playNote');if(!show){n&&n.remove();return}if(n||!st)return;st.insertAdjacentHTML('beforeend',`<button class="playnote" id="playNote" data-act="play-remote">${ic('cam')}<span>اضغط لتشغيل صوت وصورة الطرف الآخر</span></button>`)}
 async function makeOffer(to){RTC.remoteId=to;const pc=newPC();const o=await pc.createOffer();await pc.setLocalDescription(o);send({type:'offer',to,sdp:{type:o.type,sdp:o.sdp}})}
 async function flushIce(){const p=RTC.pend;RTC.pend=[];for(const c of p){try{await RTC.pc.addIceCandidate(c)}catch(e){}}}
-async function onSig(m){if(!m||!RTC.lesson||m.from===RTC.peer||RTC.seen.has(m.nonce))return;RTC.seen.add(m.nonce);if(m.to&&m.to!==RTC.peer)return;clogCount('in_'+m.type);if(m.type!=='ice'&&m.type!=='chat')clog('in',{type:m.type,from:m.from});
+async function onSig(m){if(!m||!RTC.lesson||m.from===RTC.peer||RTC.seen.has(m.nonce))return;RTC.seen.add(m.nonce);if(m.to&&m.to!==RTC.peer)return;if(RTC.standby)return;
+  // نفس الحساب مفتوح على جهاز آخر: الجلسة الأقدم تتنحّى
+  if(m.uid&&m.uid===me.id){if(m.type==='bye')return;if((m.j||0)>RTC.j){standDown();return}return}
+  // الغرفة لشخصين: نتجاهل جلسة أقدم من الطرف الآخر إذا كنا متصلين بجلسته الأحدث
+  if(m.uid&&RTC.remoteUid===m.uid&&RTC.remoteId&&m.from!==RTC.remoteId&&(m.j||0)<(RTC.remoteJ||0))return;
+  if(m.uid&&m.type!=='bye'&&m.type!=='chat'&&(m.type==='hello'||m.type==='offer')){RTC.remoteUid=m.uid;RTC.remoteJ=Math.max(RTC.remoteJ||0,m.j||0)}
+  clogCount('in_'+m.type);if(m.type!=='ice'&&m.type!=='chat')clog('in',{type:m.type,from:m.from});
   try{switch(m.type){
     case 'hello':setStat(m.name+' في الغرفة، جارٍ الاتصال…');watchConnect();if(RTC.peer>m.from)await makeOffer(m.from);else if(!RTC.replied){RTC.replied=true;send({type:'hello'})}break;
     case 'offer':{const reuse=RTC.pc&&RTC.remoteId===m.from&&RTC.pc.signalingState==='stable'&&RTC.pc.connectionState!=='failed';RTC.remoteId=m.from;const pc=reuse?RTC.pc:newPC();await pc.setRemoteDescription(m.sdp);const a=await pc.createAnswer();await pc.setLocalDescription(a);send({type:'answer',to:m.from,sdp:{type:a.type,sdp:a.sdp}});flushIce();break}
@@ -1033,7 +1043,7 @@ async function onSig(m){if(!m||!RTC.lesson||m.from===RTC.peer||RTC.seen.has(m.no
     case 'chat':addChat(m.name,m.text,false);break;
     case 'state':{const rm=$('#rMute');if(rm)rm.hidden=m.a!==false;const ph=$('#remotePh');if(ph&&RTC.pc&&RTC.pc.connectionState==='connected')ph.hidden=m.v!==false||!!m.s;if('s' in m)setRemoteShare(m.s||null,m.name)}break;
     case 'sharing':setRemoteShare(m.on?(m.kind||'screen'):null,m.name);break;
-    case 'bye':closePC();RTC.replied=false;RTC.remoteId=null;{const v=$('#vRemote');v&&(v.srcObject=null);const ph=$('#remotePh');ph&&(ph.hidden=false)}setStat(m.name+' غادر الغرفة');break}}catch(e){console.warn(e)}}
+    case 'bye':if(RTC.remoteId&&m.from!==RTC.remoteId)break;closePC();RTC.replied=false;RTC.remoteId=null;{const v=$('#vRemote');v&&(v.srcObject=null);const ph=$('#remotePh');ph&&(ph.hidden=false)}setStat(m.name+' غادر الغرفة');break}}catch(e){console.warn(e)}}
 function addChat(n,t,mine){const l=RTC.lesson;if(!l)return;if(CLOUD&&mine)sb.from('lesson_messages').insert({lesson_id:l.id,sender_id:me.id,body:t}).then(({error})=>{if(error)toast(errMsg(error))});l.chat=l.chat||[];l.chat.push({n,t,time:Date.now()});save();const box=$('#msgs');if(box){box.insertAdjacentHTML('beforeend',msgHtml(n,t,mine));box.scrollTop=box.scrollHeight}if(!mine&&$('#rBody').classList.contains('nochat'))toast(n+': '+t,'chat')}
 async function renegotiate(){if(!RTC.pc||!RTC.remoteId)return;const o=await RTC.pc.createOffer();await RTC.pc.setLocalDescription(o);send({type:'offer',to:RTC.remoteId,sdp:{type:o.type,sdp:o.sdp}})}
 function replaceVideo(tr){if(!RTC.pc)return;let s=RTC.pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s){s.replaceTrack(tr);return}
@@ -1289,7 +1299,7 @@ function cloudSubmit(f){if(!CLOUD)return false;
   return false}
 
 /* ---------- التحديث التلقائي ---------- */
-const APP_VER='2026.12.07-1';
+const APP_VER='2026.12.07-2';
 async function checkUpdate(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;try{const v=(await fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')).trim();
   if(v&&v!==APP_VER){if(RTC.lesson){if(!window.__updNote){window.__updNote=1;toast('يتوفر تحديث للتطبيق، وسيُطبّق بعد انتهاء الدرس.')}return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
@@ -1424,6 +1434,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'do-reset':S=seed();ensureDemo();me=U(me.id);save();closeModal();renderApp();toast('عادت البيانات التجريبية.','check');break;
   case 'fs':toggleFs();break;
   case 'vz-reset':viewZoomReset();break;
+  case 'dup-here':takeOver();break;
   case 'net-retry':reconnect();break;
   case 'play-remote':{const v=$('#vRemote');if(v)v.play().then(()=>playNote(false)).catch(()=>{});break}
   case 'fit':{const st=$('#stage');if(st&&!st.classList.contains('sharing')){st.classList.toggle('fitcover');toast(st.classList.contains('fitcover')?'ملء الإطار':'عرض الصورة كاملة')}}break;
